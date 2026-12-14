@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E14" />
+  <title>Розумний Гаманець — Фінансовий помічник</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --bg-elevated: #111620;
+      --card: #151A23;
+      --card-hover: #1B2230;
+      --glass: rgba(21, 26, 35, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --coral: #F43F5E;
+      --coral-soft: rgba(244, 63, 94, 0.14);
+      --indigo: #6366F1;
+      --indigo-glow: rgba(99, 102, 241, 0.35);
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --dock-height: 76px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Ambient background glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 520px;
+      height: 360px;
+      background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.16) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 16px calc(var(--dock-height) + var(--safe-bottom) + 34px);
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #6366F1 0%, #4F46E5 55%, #10B981 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Demo Banner */
+    .demo-pill-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .demo-pill-bar.visible {
+      display: flex;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .btn-mini {
+      border: none;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.95);
+    }
+
+    .btn-mini-coral {
+      background: var(--coral-soft);
+      color: #FDA4AF;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-mini-emerald {
+      background: var(--emerald);
+      color: #052E1F;
+    }
+
+    .btn-mini-indigo {
+      background: var(--indigo);
+      color: #fff;
+    }
+
+    .btn-mini-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Cards & Bento Grid */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card-hero {
+      background: linear-gradient(155deg, rgba(28, 35, 52, 0.92) 0%, rgba(19, 24, 36, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-hero::after {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -50px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .bento-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bento-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bento-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 2px 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Alert Banner */
+    .alert-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      backdrop-filter: blur(12px);
+    }
+
+    .alert-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .alert-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(244, 63, 94, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .alert-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #FFF1F2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .alert-sub {
+      font-size: 12px;
+      color: #FECDD3;
+      opacity: 0.85;
+    }
+
+    /* Balance Hero */
+    .balance-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .balance-amount {
+      font-size: 34px;
+      font-weight: 800;
+      margin: 6px 0 12px;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .flow-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .flow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .flow-pill.inc {
+      background: var(--emerald-soft);
+      color: #34D399;
+    }
+
+    .flow-pill.exp {
+      background: var(--coral-soft);
+      color: #FB7185;
+    }
+
+    .acc-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 10px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+    }
+
+    .acc-chip:hover {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: var(--border-strong);
+    }
+
+    .acc-chip:active {
+      transform: scale(0.97);
+    }
+
+    .acc-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .acc-chip-val {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Safe to Spend Widget */
+    .safe-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(21, 26, 35, 0.88) 62%);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+    }
+
+    .safe-card.warning {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.13) 0%, rgba(21, 26, 35, 0.9) 65%);
+      border-color: rgba(244, 63, 94, 0.28);
+    }
+
+    .safe-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .safe-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: #34D399;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .safe-card.warning .safe-value {
+      color: #FB7185;
+    }
+
+    .safe-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Empty Onboarding Card */
+    .empty-onboarding {
+      text-align: center;
+      padding: 24px 18px;
+      background: linear-gradient(160deg, rgba(99, 102, 241, 0.14), rgba(21, 26, 35, 0.92));
+      border: 1px dashed rgba(99, 102, 241, 0.42);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: var(--indigo-soft);
+      color: #A5B4FC;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-size: 26px;
+    }
+
+    .empty-onboarding h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .empty-onboarding p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366F1, #4F46E5);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.34);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #03261B;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-coral {
+      background: linear-gradient(135deg, #F43F5E, #E11D48);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Transactions Feed */
+    .tx-day-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin: 14px 4px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tx-group {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.15s ease;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tx-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .tx-info {
+      min-width: 0;
+    }
+
+    .tx-cat {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tx-acc-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .tx-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .tx-tag {
+      color: #818CF8;
+      font-weight: 500;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 15px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .tx-amount.inc { color: var(--emerald); }
+    .tx-amount.exp { color: var(--text); }
+
+    .tx-del {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tx-del:hover {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    /* Analytics */
+    .month-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .month-name {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 230px;
+      width: 100%;
+      margin: 4px 0 14px;
+    }
+
+    .chart-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .chart-center-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chart-center-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .cat-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .cat-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .cat-pct {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* Smart Insights */
+    .insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .insight-item {
+      display: flex;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    .insight-item.good {
+      border-color: rgba(16, 185, 129, 0.28);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .insight-item.warn {
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .insight-item.danger {
+      border-color: rgba(244, 63, 94, 0.3);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .insight-emoji {
+      font-size: 20px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .insight-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .insight-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Progress Bars & Limits */
+    .limit-item {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .limit-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .limit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .fill-green { background: linear-gradient(90deg, #10B981, #34D399); }
+    .fill-amber { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
+    .fill-red { background: linear-gradient(90deg, #F43F5E, #FB7185); }
+    .fill-indigo { background: linear-gradient(90deg, #6366F1, #8B5CF6); }
+
+    /* Subscriptions */
+    .stat-box {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 15px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .sub-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+    }
+
+    .sub-card.paid {
+      border-color: rgba(16, 185, 129, 0.25);
+      opacity: 0.85;
+    }
+
+    .sub-card.soon {
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+
+    .sub-status {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .status-paid { background: var(--emerald-soft); color: #34D399; }
+    .status-soon { background: var(--coral-soft); color: #FDA4AF; }
+    .status-wait { background: rgba(255, 255, 255, 0.07); color: var(--text-muted); }
+
+    /* Goals ("Банки") */
+    .goal-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .goal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .goal-head-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .goal-emoji {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--indigo-soft);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .goal-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .goal-amounts {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .goal-pct-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: #A5B4FC;
+      background: var(--indigo-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .goal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Bottom Floating Dock */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(12px + var(--safe-bottom));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 448px;
+      height: 66px;
+      border-radius: 24px;
+      background: rgba(18, 23, 33, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .dock-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      height: 52px;
+      border-radius: 16px;
+      transition: color 0.18s ease, transform 0.14s ease;
+    }
+
+    .dock-tab:active {
+      transform: scale(0.92);
+    }
+
+    .dock-tab.active {
+      color: #A5B4FC;
+    }
+
+    .dock-fab {
+      width: 54px;
+      height: 54px;
+      margin: -22px auto 0;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px var(--indigo-glow);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+
+    .dock-fab:active {
+      transform: scale(0.9);
+    }
+
+    /* Modals & Bottom Sheets */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 7, 12, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .overlay.center {
+      align-items: center;
+      padding: 16px;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #121722;
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      padding: 10px 16px calc(18px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.open .sheet {
+      transform: translateY(0);
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #141A26;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 20px;
+      transform: scale(0.94);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.open .modal-box {
+      transform: scale(1);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 auto 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    /* Segmented Control */
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .segment-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .segment-btn.active-exp {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .segment-btn.active-inc {
+      background: var(--emerald);
+      color: #03261B;
+    }
+
+    /* Account Pills */
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-opt {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill-opt.active {
+      background: var(--indigo-soft);
+      border-color: rgba(99, 102, 241, 0.55);
+      color: #E0E7FF;
+    }
+
+    /* Amount Display */
+    .amount-display {
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .amount-currency {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .amount-value {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    /* Category Grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035);
+      border-radius: 13px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn:active {
+      transform: scale(0.94);
+    }
+
+    .cat-btn.active {
+      background: var(--indigo-soft);
+      border-color: rgba(99, 102, 241, 0.65);
+      color: var(--text);
+    }
+
+    .cat-btn .em {
+      font-size: 19px;
+      line-height: 1.1;
+    }
+
+    .cat-btn .lbl {
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Inputs */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--indigo);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .select option {
+      background: #151A23;
+      color: var(--text);
+    }
+
+    /* Custom Numeric Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+
+    .key-btn {
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.1s ease, background 0.14s ease;
+      user-select: none;
+    }
+
+    .key-btn:active {
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .emoji-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .emoji-opt {
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .emoji-opt.active {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -24px);
+      z-index: 100;
+      background: rgba(21, 26, 35, 0.96);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .muted-empty {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .storage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <i data-lucide="wallet" style="width:20px;height:20px;color:#fff;"></i>
+        </div>
+        <div>
+          <div class="brand-title">Розумний Гаманець</div>
+          <div class="brand-sub" id="headerSubtitle">Особисті фінанси • ₴</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="openSettingsBtn" title="Налаштування та резервна копія" aria-label="Налаштування">
+          <i data-lucide="settings" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Demo Active Quick Clear Bar -->
+    <div class="demo-pill-bar" id="demoPillBar">
+      <span>✨ Активні демо-дані</span>
+      <button type="button" class="btn-mini btn-mini-coral" id="quickClearDemoBtn">Очистити в 1 клік</button>
+    </div>
+
+    <!-- SCREEN 1: DASHBOARD -->
+    <main id="screen-home" class="screen active">
+      <div class="alert-stack" id="alertStack"></div>
+
+      <div class="bento-stack">
+        <!-- Balance Hero Card -->
+        <section class="card card-hero">
+          <div class="balance-label">
+            <span>Загальний баланс</span>
+            <span style="font-size:11px;color:var(--text-dim);">Натисніть на рахунок для зміни</span>
+          </div>
+          <div class="balance-amount tabular" id="totalBalanceVal">0 ₴</div>
+          <div class="flow-pills">
+            <span class="flow-pill inc tabular" id="monthIncPill">+0 ₴ цього місяця</span>
+            <span class="flow-pill exp tabular" id="monthExpPill">-0 ₴ цього місяця</span>
+          </div>
+          <div class="bento-row-3" id="accountsGrid"></div>
+        </section>
+
+        <!-- Safe to spend today -->
+        <section class="card safe-card" id="safeSpendCard">
+          <div class="safe-row">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--text-muted);">Можна витратити сьогодні</div>
+              <div class="safe-value tabular" id="safeSpendVal">0 ₴</div>
+            </div>
+            <div style="text-align:right;font-size:12px;color:var(--text-muted);" id="safeDaysLeft">
+              До кінця місяця: — дн.
+            </div>
+          </div>
+          <div class="safe-meta" id="safeSpendMeta">
+            <span>Неоплачені регулярні: 0 ₴</span>
+          </div>
+        </section>
+
+        <!-- First-launch empty state -->
+        <section class="card empty-onboarding" id="emptyOnboarding" style="display:none;">
+          <div class="empty-icon">🚀</div>
+          <h3>Почніть керувати фінансами</h3>
+          <p>Додайте першу операцію кнопкою <strong>+</strong> внизу або завантажте реалістичні демо-дані, щоб одразу оцінити аналітику, графіки та цілі.</p>
+          <button type="button" class="btn btn-primary" id="loadDemoMainBtn">
+            <i data-lucide="sparkles" style="width:17px;height:17px;"></i>
+            Завантажити демо-дані
+          </button>
+        </section>
+      </div>
+
+      <div class="section-head">
+        <span class="section-title">Останні операції</span>
+        <span style="font-size:12px;color:var(--text-dim);" id="txCountLabel">0 записів</span>
+      </div>
+      <div id="txFeed"></div>
+    </main>
+
+    <!-- SCREEN 2: ANALYTICS -->
+    <main id="screen-analytics" class="screen">
+      <div class="month-switcher">
+        <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="Попередній місяць">
+          <i data-lucide="chevron-left" style="width:18px;height:18px;"></i>
+        </button>
+        <div class="month-name" id="analyticsMonthLabel">—</div>
+        <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="Наступний місяць">
+          <i data-lucide="chevron-right" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+
+      <div class="bento-stack">
+        <!-- Doughnut Chart Card -->
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:15px;font-weight:700;">Структура витрат</span>
+            <span class="tabular" style="font-size:12px;color:var(--emerald);font-weight:600;" id="analyticsIncomeSummary">Дохід: 0 ₴</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="expenseChart"></canvas>
+            <div class="chart-center">
+              <span class="chart-center-label">Витрачено</span>
+              <span class="chart-center-val tabular" id="chartCenterTotal">0 ₴</span>
+            </div>
+          </div>
+          <div class="cat-breakdown" id="catBreakdownList"></div>
+        </section>
+
+        <!-- Smart Insights -->
+        <section class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+            <i data-lucide="brain-circuit" style="width:18px;height:18px;color:#818CF8;"></i>
+            <span style="font-size:15px;font-weight:700;">Розумні поради</span>
+          </div>
+          <div class="insight-list" id="smartInsightsList"></div>
+        </section>
+
+        <!-- Monthly Category Limits -->
+        <section class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:15px;font-weight:700;">Місячні ліміти</span>
+            <button type="button" class="btn-mini btn-mini-ghost" id="openLimitsModalBtn">Налаштувати</button>
+          </div>
+          <div id="limitsList"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: SUBSCRIPTIONS -->
+    <main id="screen-subs" class="screen">
+      <div class="bento-row-2" style="margin-bottom:12px;">
+        <div class="stat-box">
+          <div class="stat-label">Регулярні за місяць</div>
+          <div class="stat-val tabular" style="color:#FB7185;" id="subsMonthTotal">0 ₴</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Забирають за рік</div>
+          <div class="stat-val tabular" style="color:#A5B4FC;" id="subsYearTotal">0 ₴</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="openAddSubBtn" style="margin-bottom:14px;">
+        <i data-lucide="plus" style="width:17px;height:17px;"></i>
+        Додати підписку або комуналку
+      </button>
+
+      <div class="bento-stack" id="subsList"></div>
+    </main>
+
+    <!-- SCREEN 4: GOALS ("БАНКИ") -->
+    <main id="screen-goals" class="screen">
+      <div class="card" style="margin-bottom:12px;background:linear-gradient(145deg, rgba(99,102,241,0.16), rgba(21,26,35,0.9));border-color:rgba(99,102,241,0.3);">
+        <div style="font-size:12px;color:var(--text-muted);">Накопичено у банках</div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:4px;">
+          <div class="tabular" style="font-size:26px;font-weight:800;" id="goalsSavedTotal">0 ₴</div>
+          <div class="tabular" style="font-size:13px;color:var(--text-muted);" id="goalsTargetTotal">з 0 ₴</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="openAddGoalBtn" style="margin-bottom:14px;">
+        <i data-lucide="piggy-bank" style="width:17px;height:17px;"></i>
+        Створити нову «Банку»
+      </button>
+
+      <div class="bento-stack" id="goalsList"></div>
+    </main>
+  </div>
+
+  <!-- Floating Bottom Dock -->
+  <nav class="dock-wrap" aria-label="Основна навігація">
+    <div class="dock">
+      <button type="button" class="dock-tab active" data-tab="home">
+        <i data-lucide="home" style="width:20px;height:20px;"></i>
+        <span>Головна</span>
+      </button>
+      <button type="button" class="dock-tab" data-tab="analytics">
+        <i data-lucide="pie-chart" style="width:20px;height:20px;"></i>
+        <span>Аналітика</span>
+      </button>
+      <button type="button" class="dock-fab" id="openQuickAddBtn" aria-label="Додати операцію">
+        <i data-lucide="plus" style="width:26px;height:26px;stroke-width:2.6;"></i>
+      </button>
+      <button type="button" class="dock-tab" data-tab="subs">
+        <i data-lucide="repeat" style="width:20px;height:20px;"></i>
+        <span>Підписки</span>
+      </button>
+      <button type="button" class="dock-tab" data-tab="goals">
+        <i data-lucide="target" style="width:20px;height:20px;"></i>
+        <span>Цілі</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- QUICK INPUT BOTTOM SHEET -->
+  <div class="overlay" id="quickAddOverlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Швидкий ввід операції">
+      <div class="sheet-handle"></div>
+      <div class="modal-header" style="margin-bottom:10px;">
+        <div class="modal-title">Нова операція</div>
+        <button type="button" class="icon-btn" data-close-overlay="quickAddOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+
+      <div class="segment">
+        <button type="button" class="segment-btn active-exp" id="typeExpBtn">Витрата</button>
+        <button type="button" class="segment-btn" id="typeIncBtn">Дохід</button>
+      </div>
+
+      <div class="pill-row" id="quickAccRow">
+        <button type="button" class="pill-opt active" data-acc="card">💳 Картка</button>
+        <button type="button" class="pill-opt" data-acc="cash">💵 Готівка</button>
+        <button type="button" class="pill-opt" data-acc="stash">🔐 Заначка</button>
+      </div>
+
+      <div class="amount-display">
+        <span class="amount-value tabular" id="keypadAmount">0</span>
+        <span class="amount-currency">₴</span>
+      </div>
+
+      <div class="cat-grid" id="quickCatGrid"></div>
+
+      <input type="text" class="input" id="quickNoteInput" placeholder="Нотатка або тег (напр. #поїздка)" maxlength="60" style="padding:9px 12px;font-size:13px;" />
+
+      <div class="keypad" id="customKeypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn" data-key=".">,</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn" data-key="back" aria-label="Стерти">⌫</button>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="saveTxBtn">Зберегти операцію</button>
+    </div>
+  </div>
+
+  <!-- EDIT ACCOUNT BALANCE MODAL -->
+  <div class="overlay center" id="accountModalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="accModalTitle">Редагувати рахунок</div>
+        <button type="button" class="icon-btn" data-close-overlay="accountModalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;" id="accModalHint">
+        Вкажіть початковий баланс рахунку. Поточний баланс розраховується автоматично з урахуванням усіх операцій.
+      </p>
+      <div class="field">
+        <label for="accInitInput">Початковий баланс (₴)</label>
+        <input type="number" step="0.01" class="input tabular" id="accInitInput" placeholder="0" />
+      </div>
+      <button type="button" class="btn btn-primary" id="saveAccBalanceBtn">Зберегти баланс</button>
+    </div>
+  </div>
+
+  <!-- ADD SUBSCRIPTION MODAL -->
+  <div class="overlay center" id="subModalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title">Новий регулярний платіж</div>
+        <button type="button" class="icon-btn" data-close-overlay="subModalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <div class="field">
+        <label for="subNameInput">Назва (напр. Spotify, Інтернет, Комуналка)</label>
+        <input type="text" class="input" id="subNameInput" placeholder="YouTube Premium" maxlength="40" />
+      </div>
+      <div class="bento-row-2">
+        <div class="field">
+          <label for="subAmountInput">Сума (₴)</label>
+          <input type="number" min="1" step="0.01" class="input tabular" id="subAmountInput" placeholder="250" />
+        </div>
+        <div class="field">
+          <label for="subDayInput">Число місяця (1–31)</label>
+          <input type="number" min="1" max="31" class="input tabular" id="subDayInput" placeholder="15" />
+        </div>
+      </div>
+      <div class="bento-row-2">
+        <div class="field">
+          <label for="subCatSelect">Категорія</label>
+          <select class="select" id="subCatSelect">
+            <option value="subscriptions">💳 Підписки</option>
+            <option value="utilities">🏠 Комуналка</option>
+            <option value="health">💊 Здоров'я</option>
+            <option value="entertainment">🎮 Розваги</option>
+            <option value="other_exp">📦 Інше</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="subAccSelect">Рахунок списання</label>
+          <select class="select" id="subAccSelect">
+            <option value="card">💳 Картка</option>
+            <option value="cash">💵 Готівка</option>
+            <option value="stash">🔐 Заначка</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="saveSubBtn">Додати платіж</button>
+    </div>
+  </div>
+
+  <!-- ADD GOAL MODAL -->
+  <div class="overlay center" id="goalModalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title">Нова ціль («Банка»)</div>
+        <button type="button" class="icon-btn" data-close-overlay="goalModalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <div class="field">
+        <label>Іконка</label>
+        <div class="emoji-picker" id="goalEmojiPicker"></div>
+      </div>
+      <div class="field">
+        <label for="goalNameInput">Назва цілі</label>
+        <input type="text" class="input" id="goalNameInput" placeholder="Наприклад: Новий MacBook" maxlength="40" />
+      </div>
+      <div class="bento-row-2">
+        <div class="field">
+          <label for="goalTargetInput">Цільова сума (₴)</label>
+          <input type="number" min="1" step="1" class="input tabular" id="goalTargetInput" placeholder="50000" />
+        </div>
+        <div class="field">
+          <label for="goalSavedInput">Вже накопичено (₴)</label>
+          <input type="number" min="0" step="1" class="input tabular" id="goalSavedInput" placeholder="0" value="0" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="saveGoalBtn">Створити банку</button>
+    </div>
+  </div>
+
+  <!-- TOP UP GOAL MODAL -->
+  <div class="overlay center" id="topUpGoalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="topUpGoalTitle">Поповнити банку</div>
+        <button type="button" class="icon-btn" data-close-overlay="topUpGoalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <div class="field">
+        <label for="topUpAmountInput">Сума поповнення (₴)</label>
+        <input type="number" min="1" step="1" class="input tabular" id="topUpAmountInput" placeholder="1000" />
+      </div>
+      <div class="field">
+        <label for="topUpAccSelect">Переказати з рахунку</label>
+        <select class="select" id="topUpAccSelect">
+          <option value="card">💳 Картка</option>
+          <option value="cash">💵 Готівка</option>
+          <option value="stash">🔐 Заначка</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-emerald" id="confirmTopUpBtn">Поповнити</button>
+    </div>
+  </div>
+
+  <!-- CATEGORY LIMITS MODAL -->
+  <div class="overlay center" id="limitsModalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title">Місячні ліміти (₴)</div>
+        <button type="button" class="icon-btn" data-close-overlay="limitsModalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+        Залиште 0 або порожнім, щоб вимкнути ліміт для категорії.
+      </p>
+      <div id="limitsFormFields" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-primary" id="saveLimitsBtn">Зберегти ліміти</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS & BACKUP MODAL -->
+  <div class="overlay center" id="settingsModalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title">Налаштування та дані</div>
+        <button type="button" class="icon-btn" data-close-overlay="settingsModalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+
+      <div class="storage-badge" id="storageModeBadge">
+        <i data-lucide="database" style="width:14px;height:14px;color:#818CF8;"></i>
+        <span>Сховище: перевірка...</span>
+      </div>
+
+      <div class="bento-stack">
+        <button type="button" class="btn btn-ghost" id="exportJsonBtn">
+          <i data-lucide="download" style="width:17px;height:17px;"></i>
+          Експорт резервної копії (JSON)
+        </button>
+
+        <button type="button" class="btn btn-ghost" id="importJsonTriggerBtn">
+          <i data-lucide="upload" style="width:17px;height:17px;"></i>
+          Імпорт JSON
+        </button>
+        <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
+
+        <div class="divider"></div>
+
+        <button type="button" class="btn btn-primary" id="settingsLoadDemoBtn">
+          <i data-lucide="sparkles" style="width:17px;height:17px;"></i>
+          Завантажити демо-дані
+        </button>
+
+        <button type="button" class="btn btn-coral" id="clearAllDataBtn">
+          <i data-lucide="trash-2" style="width:17px;height:17px;"></i>
+          Очистити всі дані
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (replaces window.confirm) -->
+  <div class="overlay center" id="confirmModalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="confirmModalTitle">Підтвердження</div>
+        <button type="button" class="icon-btn" data-close-overlay="confirmModalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:16px;" id="confirmModalText"></p>
+      <div class="bento-row-2">
+        <button type="button" class="btn btn-ghost" data-close-overlay="confirmModalOverlay">Скасувати</button>
+        <button type="button" class="btn btn-coral" id="confirmModalOkBtn">Підтвердити</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==============================
+      // 1. TELEGRAM WEBAPP INTEGRATION
+      // ==============================
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const isRealTelegram = Boolean(tg && tg.initData && tg.initData.length > 0);
+
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0B0E14');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0B0E14');
+        } catch (e) {
+          // Safe fallback outside Telegram
+        }
+      }
+
+      function haptic(type = 'light') {
+        try {
+          if (tg && tg.HapticFeedback) {
+            if (type === 'success' || type === 'warning' || type === 'error') {
+              tg.HapticFeedback.notificationOccurred(type);
+            } else {
+              tg.HapticFeedback.impactOccurred(type);
+            }
+          }
+        } catch (e) {
+          // Ignore outside Telegram
+        }
+      }
+
+      // ==============================
+      // 2. HYBRID STORAGE WRAPPER
+      // ==============================
+      const StorageAdapter = (() => {
+        const hasCloud = Boolean(
+          isRealTelegram &&
+          tg &&
+          tg.CloudStorage &&
+          typeof tg.CloudStorage.getItem === 'function' &&
+          typeof tg.CloudStorage.setItem === 'function' &&
+          (!tg.isVersionAtLeast || tg.isVersionAtLeast('6.9'))
+        );
+
+        const mode = hasCloud ? 'cloud' : 'local';
+
+        function localGet(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function localSet(key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            // Quota or sandbox restriction
+          }
+        }
+
+        function localRemove(key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) {
+            // Ignore
+          }
+        }
+
+        function localKeys() {
+          try {
+            const keys = [];
+            for (let i = 0; i < window.localStorage.length; i++) {
+              const k = window.localStorage.key(i);
+              if (k && k.startsWith('wallet_')) keys.push(k);
+            }
+            return keys;
+          } catch (e) {
+            return [];
+          }
+        }
+
+        return {
+          mode,
+          getItem(key) {
+            if (!hasCloud) return Promise.resolve(localGet(key));
+            return new Promise((resolve) => {
+              try {
+                tg.CloudStorage.getItem(key, (err, value) => {
+                  if (err) resolve(localGet(key));
+                  else resolve(value || null);
+                });
+              } catch (e) {
+                resolve(localGet(key));
+              }
+            });
+          },
+          setItem(key, value) {
+            localSet(key, value);
+            if (!hasCloud) return Promise.resolve();
+            return new Promise((resolve) => {
+              try {
+                tg.CloudStorage.setItem(key, value, () => resolve());
+              } catch (e) {
+                resolve();
+              }
+            });
+          },
+          removeItem(key) {
+            localRemove(key);
+            if (!hasCloud) return Promise.resolve();
+            return new Promise((resolve) => {
+              try {
+                tg.CloudStorage.removeItem(key, () => resolve());
+              } catch (e) {
+                resolve();
+              }
+            });
+          },
+          getKeys() {
+            if (!hasCloud) return Promise.resolve(localKeys());
+            return new Promise((resolve) => {
+              try {
+                tg.CloudStorage.getKeys((err, keys) => {
+                  if (err || !Array.isArray(keys)) resolve(localKeys());
+                  else resolve(keys.filter((k) => k.startsWith('wallet_')));
+                });
+              } catch (e) {
+                resolve(localKeys());
+              }
+            });
+          }
+        };
+      })();
+
+      // ==============================
+      // 3. CONSTANTS & CATEGORIES
+      // ==============================
+      const ACCOUNTS = [
+        { id: 'card', name: 'Картка', emoji: '💳' },
+        { id: 'cash', name: 'Готівка', emoji: '💵' },
+        { id: 'stash', name: 'Заначка', emoji: '🔐' }
+      ];
+
+      const EXPENSE_CATEGORIES = [
+        { id: 'groceries', name: 'Продукти', emoji: '🛒', color: '#10B981' },
+        { id: 'cafe', name: 'Кафе/Кава', emoji: '☕', color: '#F59E0B' },
+        { id: 'transport', name: 'Транспорт', emoji: '🚕', color: '#38BDF8' },
+        { id: 'utilities', name: 'Комуналка', emoji: '🏠', color: '#818CF8' },
+        { id: 'subscriptions', name: 'Підписки', emoji: '💳', color: '#A855F7' },
+        { id: 'gifts_exp', name: 'Подарунки', emoji: '🎁', color: '#EC4899' },
+        { id: 'health', name: "Здоров'я", emoji: '💊', color: '#F43F5E' },
+        { id: 'clothes', name: 'Одяг', emoji: '👕', color: '#14B8A6' },
+        { id: 'entertainment', name: 'Розваги', emoji: '🎮', color: '#FB923C' },
+        { id: 'other_exp', name: 'Інше', emoji: '📦', color: '#94A3B8' }
+      ];
+
+      const INCOME_CATEGORIES = [
+        { id: 'salary', name: 'Основний', emoji: '💼', color: '#10B981' },
+        { id: 'side', name: 'Підробіток', emoji: '⚡', color: '#34D399' },
+        { id: 'gift_inc', name: 'Подарунок', emoji: '🎁', color: '#6EE7B7' },
+        { id: 'other_inc', name: 'Інше', emoji: '💰', color: '#A7F3D0' }
+      ];
+
+      const GOAL_EMOJIS = ['✈️', '💻', '🚗', '🏠', '📱', '🎓', '💍', '🏖️', '🎸', '🛡️', '🎁', '🚀'];
+
+      const MONTHS_UK = [
+        'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+        'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
+      ];
+
+      const MONTHS_GEN_UK = [
+        'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
+        'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'
+      ];
+
+      // ==============================
+      // 4. APPLICATION STATE
+      // ==============================
+      function createDefaultMeta() {
+        return {
+          accounts: { card: 0, cash: 0, stash: 0 },
+          subscriptions: [],
+          paidSubs: {}, // { 'YYYY_MM': { subId: txId } }
+          goals: [],
+          limits: {}, // { catId: amount }
+          isDemo: false
+        };
+      }
+
+      let state = {
+        meta: createDefaultMeta(),
+        txByMonth: {}, // { 'YYYY_MM': [tx, ...] }
+        activeTab: 'home',
+        analyticsMonth: getMonthKey(new Date()),
+        quickType: 'expense',
+        quickAcc: 'card',
+        quickCat: 'groceries',
+        quickAmountStr: '0',
+        editingAccId: null,
+        selectedGoalEmoji: GOAL_EMOJIS[0],
+        topUpGoalId: null,
+        pendingConfirmAction: null
+      };
+
+      let expenseChartInstance = null;
+
+      // ==============================
+      // 5. HELPERS
+      // ==============================
+      function getMonthKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        return `${y}_${m}`;
+      }
+
+      function parseMonthKey(key) {
+        const [y, m] = key.split('_').map(Number);
+        return { year: y, monthIndex: m - 1 };
+      }
+
+      function shiftMonthKey(key, delta) {
+        const { year, monthIndex } = parseMonthKey(key);
+        const d = new Date(year, monthIndex + delta, 1);
+        return getMonthKey(d);
+      }
+
+      function formatMonthLabel(key) {
+        const { year, monthIndex } = parseMonthKey(key);
+        return `${MONTHS_UK[monthIndex]} ${year}`;
+      }
+
+      function formatMoney(num, showSign = false) {
+        const safe = Number.isFinite(num) ? num : 0;
+        const absVal = Math.abs(safe);
+        const hasCents = Math.round(absVal * 100) % 100 !== 0;
+        const formatted = absVal.toLocaleString('uk-UA', {
+          minimumFractionDigits: hasCents ? 2 : 0,
+          maximumFractionDigits: 2
+        });
+        if (safe < 0) return `-${formatted} ₴`;
+        if (showSign && safe > 0) return `+${formatted} ₴`;
+        return `${formatted} ₴`;
+      }
+
+      function getCategoryById(id, type) {
+        const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        return list.find((c) => c.id === id) ||
+          EXPENSE_CATEGORIES.find((c) => c.id === id) ||
+          INCOME_CATEGORIES.find((c) => c.id === id) ||
+          { id: 'other', name: 'Інше', emoji: '📦', color: '#94A3B8' };
+      }
+
+      function getAccountName(id) {
+        const a = ACCOUNTS.find((x) => x.id === id);
+        return a ? a.name : 'Картка';
+      }
+
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatNoteWithTags(note) {
+        if (!note) return '';
+        return escapeHtml(note).replace(/(#[\p{L}\p{N}_-]+)/gu, '<span class="tx-tag">$1</span>');
+      }
+
+      function getAllTransactions() {
+        const all = [];
+        Object.keys(state.txByMonth).forEach((mk) => {
+          const arr = state.txByMonth[mk];
+          if (Array.isArray(arr)) all.push(...arr);
+        });
+        return all.sort((a, b) => new Date(b.date) - new Date(a.date));
+      }
+
+      function computeAccountBalances() {
+        const balances = {
+          card: Number(state.meta.accounts.card) || 0,
+          cash: Number(state.meta.accounts.cash) || 0,
+          stash: Number(state.meta.accounts.stash) || 0
+        };
+        const allTx = getAllTransactions();
+        for (const tx of allTx) {
+          const acc = balances[tx.account] !== undefined ? tx.account : 'card';
+          const amt = Number(tx.amount) || 0;
+          if (tx.type === 'income') balances[acc] += amt;
+          else balances[acc] -= amt;
+        }
+        return balances;
+      }
+
+      function isDatabaseEmpty() {
+        const hasTx = getAllTransactions().length > 0;
+        const hasBal = Object.values(state.meta.accounts).some((v) => Number(v) !== 0);
+        const hasSubs = state.meta.subscriptions.length > 0;
+        const hasGoals = state.meta.goals.length > 0;
+        return !hasTx && !hasBal && !hasSubs && !hasGoals;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      // ==============================
+      // 6. PERSISTENCE (CHUNKED BY MONTH)
+      // ==============================
+      async function saveMeta() {
+        await StorageAdapter.setItem('wallet_meta', JSON.stringify(state.meta));
+      }
+
+      async function saveMonthTx(monthKey) {
+        const list = state.txByMonth[monthKey] || [];
+        const baseKey = `wallet_tx_${monthKey}`;
+        const raw = JSON.stringify(list);
+        // Telegram CloudStorage limit is 4096 chars per key; split into chunks if needed
+        if (raw.length <= 3900) {
+          await StorageAdapter.setItem(baseKey, raw);
+          await StorageAdapter.removeItem(`${baseKey}_p2`);
+        } else {
+          const mid = Math.ceil(list.length / 2);
+          await StorageAdapter.setItem(baseKey, JSON.stringify(list.slice(0, mid)));
+          await StorageAdapter.setItem(`${baseKey}_p2`, JSON.stringify(list.slice(mid)));
+        }
+      }
+
+      async function loadAllData() {
+        const metaRaw = await StorageAdapter.getItem('wallet_meta');
+        if (metaRaw) {
+          try {
+            const parsed = JSON.parse(metaRaw);
+            state.meta = Object.assign(createDefaultMeta(), parsed);
+            state.meta.accounts = Object.assign({ card: 0, cash: 0, stash: 0 }, parsed.accounts || {});
+            state.meta.paidSubs = parsed.paidSubs || {};
+            state.meta.limits = parsed.limits || {};
+            state.meta.subscriptions = Array.isArray(parsed.subscriptions) ? parsed.subscriptions : [];
+            state.meta.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
+          } catch (e) {
+            state.meta = createDefaultMeta();
+          }
+        }
+
+        const keys = await StorageAdapter.getKeys();
+        const txKeys = keys.filter((k) => k.startsWith('wallet_tx_'));
+        const loadedMonths = {};
+
+        for (const key of txKeys) {
+          const raw = await StorageAdapter.getItem(key);
+          if (!raw) continue;
+          try {
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) continue;
+            const monthKey = key.replace('wallet_tx_', '').replace('_p2', '');
+            if (!loadedMonths[monthKey]) loadedMonths[monthKey] = [];
+            loadedMonths[monthKey].push(...arr);
+          } catch (e) {
+            // Skip malformed key
+          }
+        }
+
+        // Deduplicate by id per month
+        Object.keys(loadedMonths).forEach((mk) => {
+          const map = new Map();
+          loadedMonths[mk].forEach((tx) => map.set(tx.id, tx));
+          state.txByMonth[mk] = Array.from(map.values());
+        });
+
+        const badge = document.getElementById('storageModeBadge');
+        if (badge) {
+          const label = StorageAdapter.mode === 'cloud'
+            ? 'Telegram CloudStorage (синхронізовано)'
+            : 'Локальне сховище браузера (localStorage)';
+          badge.innerHTML = `<i data-lucide="database" style="width:14px;height:14px;color:#818CF8;"></i><span>${label}</span>`;
+        }
+      }
+
+      async function clearAllData() {
+        const keys = await StorageAdapter.getKeys();
+        for (const k of keys) {
+          await StorageAdapter.removeItem(k);
+        }
+        state.meta = createDefaultMeta();
+        state.txByMonth = {};
+        state.analyticsMonth = getMonthKey(new Date());
+        await saveMeta();
+        renderAll();
+        haptic('warning');
+        showToast('Усі дані очищено');
+      }
+
+      // ==============================
+      // 7. DEMO DATA GENERATOR
+      // ==============================
+      async function loadDemoData() {
+        await clearAllData();
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const today = now.getDate();
+        const mk = getMonthKey(now);
+
+        const dayClamp = (d) => Math.max(1, Math.min(d, today));
+        const isoAt = (dayOffset, hour = 12, min = 30) => {
+          const d = new Date(y, m, Math.max(1, today - dayOffset), hour, min);
+          return d.toISOString();
+        };
+
+        state.meta = {
+          accounts: { card: 24500, cash: 4200, stash: 18500 },
+          subscriptions: [
+            { id: 'sub_1', name: 'YouTube Premium', amount: 149, day: Math.min(28, today + 1), category: 'subscriptions', account: 'card' },
+            { id: 'sub_2', name: 'Інтернет + Мобільний', amount: 450, day: Math.min(28, today + 2), category: 'utilities', account: 'card' },
+            { id: 'sub_3', name: 'Комунальні послуги', amount: 2650, day: Math.min(28, Math.max(1, today - 2)), category: 'utilities', account: 'card' },
+            { id: 'sub_4', name: 'Spotify Duo', amount: 220, day: 25, category: 'subscriptions', account: 'card' },
+            { id: 'sub_5', name: 'Спортзал', amount: 1200, day: 5, category: 'health', account: 'card' }
+          ],
+          paidSubs: {
+            [mk]: {
+              sub_3: 'demo_tx_sub3',
+              sub_5: 'demo_tx_sub5'
+            }
+          },
+          goals: [
+            { id: 'goal_1', name: 'Ноутбук для роботи', target: 48000, saved: 31200, emoji: '💻' },
+            { id: 'goal_2', name: 'Відпустка в Карпатах', target: 18000, saved: 12600, emoji: '✈️' },
+            { id: 'goal_3', name: 'Фінансова подушка', target: 60000, saved: 24000, emoji: '🛡️' }
+          ],
+          limits: {
+            groceries: 7500,
+            cafe: 1800,
+            transport: 2000,
+            entertainment: 2500
+          },
+          isDemo: true
+        };
+
+        state.txByMonth[mk] = [
+          { id: 'demo_1', type: 'income', amount: 34000, category: 'salary', account: 'card', note: 'Зарплата за місяць #основне', date: isoAt(Math.min(today - 1, 8), 10, 15) },
+          { id: 'demo_2', type: 'income', amount: 5200, category: 'side', account: 'card', note: 'Фриланс проєкт #дизайн', date: isoAt(Math.min(today - 1, 4), 16, 40) },
+          { id: 'demo_tx_sub5', type: 'expense', amount: 1200, category: 'health', account: 'card', note: 'Оплата: Спортзал #підписка', date: isoAt(Math.min(today - 1, 6), 9, 0) },
+          { id: 'demo_tx_sub3', type: 'expense', amount: 2650, category: 'utilities', account: 'card', note: 'Оплата: Комунальні послуги', date: isoAt(Math.min(today - 1, 2), 11, 20) },
+          { id: 'demo_3', type: 'expense', amount: 1840, category: 'groceries', account: 'card', note: 'Сільпо на тиждень #дім', date: isoAt(3, 18, 10) },
+          { id: 'demo_4', type: 'expense', amount: 145, category: 'cafe', account: 'card', note: 'Капучино та круасан', date: isoAt(3, 9, 25) },
+          { id: 'demo_5', type: 'expense', amount: 320, category: 'transport', account: 'card', note: 'Таксі додому #вечір', date: isoAt(2, 21, 5) },
+          { id: 'demo_6', type: 'expense', amount: 165, category: 'cafe', account: 'cash', note: 'Матча на прогулянці', date: isoAt(2, 14, 15) },
+          { id: 'demo_7', type: 'expense', amount: 2490, category: 'groceries', account: 'card', note: 'Продукти та овочі', date: isoAt(1, 17, 45) },
+          { id: 'demo_8', type: 'expense', amount: 190, category: 'cafe', account: 'card', note: 'Лате + десерт з другом', date: isoAt(1, 13, 20) },
+          { id: 'demo_9', type: 'expense', amount: 1650, category: 'clothes', account: 'card', note: 'Худі на зиму #шопінг', date: isoAt(1, 15, 0) },
+          { id: 'demo_10', type: 'expense', amount: 210, category: 'cafe', account: 'card', note: 'Ранкова кава і сендвіч', date: isoAt(0, 9, 40) },
+          { id: 'demo_11', type: 'expense', amount: 540, category: 'groceries', account: 'cash', note: 'Фрукти та сир на ринку', date: isoAt(0, 12, 10) },
+          { id: 'demo_12', type: 'expense', amount: 890, category: 'entertainment', account: 'card', note: 'Кіно та попкорн #вихідні', date: isoAt(0, 18, 30) }
+        ];
+
+        await saveMeta();
+        await saveMonthTx(mk);
+        state.analyticsMonth = mk;
+        renderAll();
+        haptic('success');
+        showToast('Демо-дані завантажено');
+      }
+
+      // ==============================
+      // 8. RENDERING: DASHBOARD
+      // ==============================
+      function getUnpaidSubsForMonth(monthKey) {
+        const paidMap = state.meta.paidSubs[monthKey] || {};
+        return state.meta.subscriptions.filter((s) => !paidMap[s.id]);
+      }
+
+      function renderDashboard() {
+        const now = new Date();
+        const curMonthKey = getMonthKey(now);
+        const balances = computeAccountBalances();
+        const totalBalance = balances.card + balances.cash + balances.stash;
+
+        // Demo pill bar
+        const demoBar = document.getElementById('demoPillBar');
+        demoBar.classList.toggle('visible', Boolean(state.meta.isDemo));
+
+        // Empty state card
+        document.getElementById('emptyOnboarding').style.display = isDatabaseEmpty() ? 'block' : 'none';
+
+        // Total balance
+        document.getElementById('totalBalanceVal').textContent = formatMoney(totalBalance);
+
+        // Current month income/expense pills
+        const curTx = state.txByMonth[curMonthKey] || [];
+        let mInc = 0, mExp = 0;
+        for (const tx of curTx) {
+          if (tx.type === 'income') mInc += Number(tx.amount) || 0;
+          else mExp += Number(tx.amount) || 0;
+        }
+        document.getElementById('monthIncPill').textContent = `+${formatMoney(mInc)} цього місяця`;
+        document.getElementById('monthExpPill').textContent = `-${formatMoney(mExp)} цього місяця`;
+
+        // 3 Accounts breakdown
+        const accGrid = document.getElementById('accountsGrid');
+        accGrid.innerHTML = ACCOUNTS.map((acc) => `
+          <button type="button" class="acc-chip" data-edit-acc="${acc.id}">
+            <div class="acc-chip-top">
+              <span>${acc.emoji} ${acc.name}</span>
+              <span style="opacity:0.55;">✎</span>
+            </div>
+            <div class="acc-chip-val tabular">${formatMoney(balances[acc.id])}</div>
+          </button>
+        `).join('');
+
+        // Safe to spend today:
+        // (Current balance - Sum of unpaid subscriptions/utilities this month) / Days left in month
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+        const unpaidSubs = getUnpaidSubsForMonth(curMonthKey);
+        const unpaidSum = unpaidSubs.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+        const safeDaily = (totalBalance - unpaidSum) / daysLeft;
+
+        const safeCard = document.getElementById('safeSpendCard');
+        safeCard.classList.toggle('warning', safeDaily < 0);
+        document.getElementById('safeSpendVal').textContent = formatMoney(Math.floor(safeDaily));
+        document.getElementById('safeDaysLeft').textContent = `До кінця місяця: ${daysLeft} дн.`;
+        document.getElementById('safeSpendMeta').innerHTML = `
+          <span>Неоплачені регулярні: <strong class="tabular" style="color:var(--text);">${formatMoney(unpaidSum)}</strong></span>
+          <span>Доступно: <strong class="tabular" style="color:var(--text);">${formatMoney(totalBalance - unpaidSum)}</strong></span>
+        `;
+
+        // Notification Center (unpaid subs due within <= 3 days)
+        const alertStack = document.getElementById('alertStack');
+        const todayNum = now.getDate();
+        const dueSoon = unpaidSubs.filter((s) => (s.day - todayNum) <= 3);
+
+        alertStack.innerHTML = dueSoon.map((sub) => {
+          const diff = sub.day - todayNum;
+          let timing = '';
+          if (diff < 0) timing = `Прострочено на ${Math.abs(diff)} дн.`;
+          else if (diff === 0) timing = 'Оплата сьогодні';
+          else if (diff === 1) timing = 'Через 1 день';
+          else timing = `Через ${diff} дн. (${sub.day}-го числа)`;
+
+          const cat = getCategoryById(sub.category, 'expense');
+          return `
+            <div class="alert-banner">
+              <div class="alert-info">
+                <div class="alert-icon">${cat.emoji}</div>
+                <div style="min-width:0;">
+                  <div class="alert-title">${escapeHtml(sub.name)} • <span class="tabular">${formatMoney(sub.amount)}</span></div>
+                  <div class="alert-sub">${timing}</div>
+                </div>
+              </div>
+              <button type="button" class="btn-mini btn-mini-emerald" data-pay-sub="${sub.id}">Оплачено</button>
+            </div>
+          `;
+        }).join('');
+
+        // Recent Transactions Feed grouped by day
+        const allTx = getAllTransactions();
+        document.getElementById('txCountLabel').textContent = `${allTx.length} записів`;
+        const feed = document.getElementById('txFeed');
+
+        if (allTx.length === 0) {
+          feed.innerHTML = `<div class="card muted-empty">Операцій поки немає. Натисніть <strong>+</strong> у центрі панелі, щоб додати першу витрату або дохід.</div>`;
+          return;
+        }
+
+        const todayKey = toDayKey(now);
+        const yesterdayDate = new Date(now);
+        yesterdayDate.setDate(now.getDate() - 1);
+        const yesterdayKey = toDayKey(yesterdayDate);
+
+        const groups = new Map();
+        for (const tx of allTx.slice(0, 60)) {
+          const d = new Date(tx.date);
+          const dk = toDayKey(d);
+          if (!groups.has(dk)) groups.set(dk, { date: d, items: [] });
+          groups.get(dk).items.push(tx);
+        }
+
+        let html = '';
+        for (const [dk, grp] of groups.entries()) {
+          let label = `${grp.date.getDate()} ${MONTHS_GEN_UK[grp.date.getMonth()]} ${grp.date.getFullYear()}`;
+          if (dk === todayKey) label = 'Сьогодні';
+          else if (dk === yesterdayKey) label = 'Вчора';
+
+          html += `<div class="tx-day-label">${label}</div><div class="tx-group">`;
+          for (const tx of grp.items) {
+            const cat = getCategoryById(tx.category, tx.type);
+            const signClass = tx.type === 'income' ? 'inc' : 'exp';
+            const signedAmt = tx.type === 'income' ? `+${formatMoney(tx.amount)}` : `-${formatMoney(tx.amount)}`;
+            const monthKey = getMonthKey(new Date(tx.date));
+            html += `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-emoji">${cat.emoji}</div>
+                  <div class="tx-info">
+                    <div class="tx-cat">
+                      <span>${escapeHtml(cat.name)}</span>
+                      <span class="tx-acc-badge">${getAccountName(tx.account)}</span>
+                    </div>
+                    ${tx.note ? `<div class="tx-note">${formatNoteWithTags(tx.note)}</div>` : ''}
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <div class="tx-amount tabular ${signClass}">${signedAmt}</div>
+                  <button type="button" class="tx-del" data-del-tx="${tx.id}" data-del-month="${monthKey}" title="Видалити операцію" aria-label="Видалити">
+                    <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+          html += `</div>`;
+        }
+        feed.innerHTML = html;
+      }
+
+      function toDayKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      // ==============================
+      // 9. RENDERING: ANALYTICS & SMART TIPS
+      // ==============================
+      function renderAnalytics() {
+        const mk = state.analyticsMonth;
+        document.getElementById('analyticsMonthLabel').textContent = formatMonthLabel(mk);
+
+        const monthTx = state.txByMonth[mk] || [];
+        const expenses = monthTx.filter((t) => t.type === 'expense');
+        const incomes = monthTx.filter((t) => t.type === 'income');
+
+        const totalExp = expenses.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalInc = incomes.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+        document.getElementById('analyticsIncomeSummary').textContent = `Дохід: +${formatMoney(totalInc)}`;
+        document.getElementById('chartCenterTotal').textContent = formatMoney(totalExp);
+
+        // Group expenses by category
+        const byCat = {};
+        for (const tx of expenses) {
+          byCat[tx.category] = (byCat[tx.category] || 0) + (Number(tx.amount) || 0);
+        }
+
+        const sortedCats = Object.entries(byCat)
+          .map(([id, amount]) => ({ cat: getCategoryById(id, 'expense'), amount }))
+          .sort((a, b) => b.amount - a.amount);
+
+        // Chart.js Doughnut
+        const canvas = document.getElementById('expenseChart');
+        if (expenseChartInstance) {
+          expenseChartInstance.destroy();
+          expenseChartInstance = null;
+        }
+
+        if (window.Chart && canvas) {
+          const hasData = sortedCats.length > 0 && totalExp > 0;
+          const labels = hasData ? sortedCats.map((x) => x.cat.name) : ['Немає витрат'];
+          const dataVals = hasData ? sortedCats.map((x) => x.amount) : [1];
+          const colors = hasData ? sortedCats.map((x) => x.cat.color) : ['rgba(255,255,255,0.08)'];
+
+          expenseChartInstance = new window.Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels,
+              datasets: [{
+                data: dataVals,
+                backgroundColor: colors,
+                borderColor: '#151A23',
+                borderWidth: 3,
+                hoverOffset: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '72%',
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  enabled: hasData,
+                  backgroundColor: '#0B0E14',
+                  borderColor: 'rgba(255,255,255,0.12)',
+                  borderWidth: 1,
+                  padding: 10,
+                  callbacks: {
+                    label: (ctx) => {
+                      const val = Number(ctx.raw) || 0;
+                      const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
+                      return ` ${ctx.label}: ${formatMoney(val)} (${pct}%)`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // Category breakdown list
+        const listEl = document.getElementById('catBreakdownList');
+        if (sortedCats.length === 0) {
+          listEl.innerHTML = `<div class="muted-empty" style="padding:10px 0;">За цей місяць витрат ще немає.</div>`;
+        } else {
+          listEl.innerHTML = sortedCats.map(({ cat, amount }) => {
+            const pct = totalExp > 0 ? Math.round((amount / totalExp) * 100) : 0;
+            return `
+              <div class="cat-row">
+                <div class="cat-row-left">
+                  <span class="cat-dot" style="background:${cat.color};"></span>
+                  <span>${cat.emoji} ${escapeHtml(cat.name)}</span>
+                </div>
+                <div class="cat-row-right">
+                  <strong class="tabular">${formatMoney(amount)}</strong>
+                  <span class="cat-pct tabular">${pct}%</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Smart Insights (JS Algorithmic Analysis)
+        renderSmartInsights(mk, expenses, sortedCats, totalExp);
+
+        // Monthly Category Limits
+        renderCategoryLimits(byCat);
+      }
+
+      function renderSmartInsights(mk, expenses, sortedCats, totalExp) {
+        const container = document.getElementById('smartInsightsList');
+        const insights = [];
+
+        if (totalExp === 0) {
+          container.innerHTML = `
+            <div class="insight-item">
+              <div class="insight-emoji">💡</div>
+              <div>
+                <div class="insight-title">Недостатньо даних для аналізу</div>
+                <div class="insight-text">Додайте кілька витрат за ${formatMonthLabel(mk).toLowerCase()}, щоб отримати персональні фінансові поради та прогноз.</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // 1. Leader category
+        const leader = sortedCats[0];
+        const leaderPct = Math.round((leader.amount / totalExp) * 100);
+        insights.push({
+          tone: leaderPct >= 45 ? 'warn' : '',
+          emoji: leader.cat.emoji,
+          title: `Лідер витрат — ${leader.cat.name}`,
+          text: `На «${leader.cat.name}» пішло ${leaderPct}% бюджету (${formatMoney(leader.amount)}). ${leaderPct >= 45 ? 'Спробуйте встановити місячний ліміт для цієї категорії.' : 'Структура витрат виглядає збалансованою.'}`
+        });
+
+        // 2. "Quiet expenses" in Cafe/Coffee
+        const cafeTx = expenses.filter((t) => t.category === 'cafe');
+        const cafeSmall = cafeTx.filter((t) => (Number(t.amount) || 0) <= 350);
+        const cafeTotal = cafeTx.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        if (cafeSmall.length >= 3 || (cafeTx.length >= 3 && cafeTotal >= 500)) {
+          insights.push({
+            tone: 'warn',
+            emoji: '☕',
+            title: 'Попередження про «тихі витрати»',
+            text: `Зафіксовано ${cafeTx.length} невеликих покупок у «Кафе/Кава» на загальну суму ${formatMoney(cafeTotal)}. Такі дрібні чеки непомітно забирають ${Math.round((cafeTotal / totalExp) * 100)}% ваших витрат.`
+          });
+        } else {
+          insights.push({
+            tone: 'good',
+            emoji: '✨',
+            title: '«Тихі витрати» під контролем',
+            text: `У категорії «Кафе/Кава» лише ${cafeTx.length} операц. (${formatMoney(cafeTotal)}). Імпульсивні дрібні покупки не перевантажують бюджет.`
+          });
+        }
+
+        // 3. Month-end forecast
+        const now = new Date();
+        const curMk = getMonthKey(now);
+        const { year, monthIndex } = parseMonthKey(mk);
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        const balances = computeAccountBalances();
+        const totalBalance = balances.card + balances.cash + balances.stash;
+
+        if (mk === curMk) {
+          const daysPassed = Math.max(1, now.getDate());
+          const daysRemaining = Math.max(0, daysInMonth - now.getDate());
+          const dailyBurn = totalExp / daysPassed;
+          const projectedRest = dailyBurn * daysRemaining;
+          const unpaidSubs = getUnpaidSubsForMonth(mk).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const projectedEndBalance = totalBalance - unpaidSubs - projectedRest;
+
+          if (projectedEndBalance >= 0) {
+            insights.push({
+              tone: 'good',
+              emoji: '📈',
+              title: 'Грошей вистачить до кінця місяця',
+              text: `Ваш темп витрат — ~${formatMoney(Math.round(dailyBurn))}/день. З урахуванням неоплачених підписок наприкінці місяця прогнозується залишок близько ${formatMoney(Math.round(projectedEndBalance))}.`
+            });
+          } else {
+            insights.push({
+              tone: 'danger',
+              emoji: '🚨',
+              title: 'Ризик перевищення бюджету',
+              text: `При темпі ~${formatMoney(Math.round(dailyBurn))}/день до кінця місяця може не вистачити ${formatMoney(Math.round(Math.abs(projectedEndBalance)))}. Зменшіть денні витрати до ${formatMoney(Math.max(0, Math.floor((totalBalance - unpaidSubs) / Math.max(1, daysRemaining + 1))))}.`
+            });
+          }
+        } else {
+          const avgDay = totalExp / daysInMonth;
+          insights.push({
+            tone: '',
+            emoji: '📊',
+            title: 'Підсумок темпу витрат',
+            text: `У середньому за ${formatMonthLabel(mk).toLowerCase()} ви витрачали ${formatMoney(Math.round(avgDay))} на день.`
+          });
+        }
+
+        container.innerHTML = insights.map((item) => `
+          <div class="insight-item ${item.tone}">
+            <div class="insight-emoji">${item.emoji}</div>
+            <div>
+              <div class="insight-title">${escapeHtml(item.title)}</div>
+              <div class="insight-text">${escapeHtml(item.text)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderCategoryLimits(byCat) {
+        const container = document.getElementById('limitsList');
+        const activeLimits = EXPENSE_CATEGORIES.filter((c) => Number(state.meta.limits[c.id]) > 0);
+
+        if (activeLimits.length === 0) {
+          container.innerHTML = `<div class="muted-empty" style="padding:14px 0;">Ліміти ще не налаштовані. Натисніть «Налаштувати», щоб задати місячні обмеження по категоріях.</div>`;
+          return;
+        }
+
+        container.innerHTML = activeLimits.map((cat) => {
+          const limit = Number(state.meta.limits[cat.id]) || 1;
+          const spent = Number(byCat[cat.id]) || 0;
+          const pct = Math.round((spent / limit) * 100);
+          const clamped = Math.min(100, pct);
+          let fillClass = 'fill-green';
+          if (pct >= 90) fillClass = 'fill-red';
+          else if (pct >= 70) fillClass = 'fill-amber';
+
+          return `
+            <div class="limit-item">
+              <div class="limit-top">
+                <span>${cat.emoji} ${escapeHtml(cat.name)}</span>
+                <span class="tabular">
+                  <strong>${formatMoney(spent)}</strong>
+                  <span style="color:var(--text-muted);"> / ${formatMoney(limit)} (${pct}%)</span>
+                </span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${fillClass}" style="width:${clamped}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==============================
+      // 10. RENDERING: SUBSCRIPTIONS
+      // ==============================
+      function renderSubscriptions() {
+        const now = new Date();
+        const curMk = getMonthKey(now);
+        const todayNum = now.getDate();
+        const paidMap = state.meta.paidSubs[curMk] || {};
+
+        const monthTotal = state.meta.subscriptions.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        document.getElementById('subsMonthTotal').textContent = formatMoney(monthTotal);
+        document.getElementById('subsYearTotal').textContent = formatMoney(monthTotal * 12);
+
+        const listEl = document.getElementById('subsList');
+        if (state.meta.subscriptions.length === 0) {
+          listEl.innerHTML = `<div class="card muted-empty">Немає регулярних платежів. Додайте підписки (Spotify, Netflix, інтернет) або комунальні послуги.</div>`;
+          return;
+        }
+
+        const sorted = [...state.meta.subscriptions].sort((a, b) => a.day - b.day);
+        listEl.innerHTML = sorted.map((sub) => {
+          const isPaid = Boolean(paidMap[sub.id]);
+          const diff = sub.day - todayNum;
+          const isSoon = !isPaid && diff <= 3;
+          const cat = getCategoryById(sub.category, 'expense');
+
+          let statusHtml = `<span class="sub-status status-wait">Очікує (${sub.day}-го числа)</span>`;
+          if (isPaid) statusHtml = `<span class="sub-status status-paid">✓ Оплачено цього місяця</span>`;
+          else if (diff < 0) statusHtml = `<span class="sub-status status-soon">Прострочено (${sub.day}-го)</span>`;
+          else if (diff === 0) statusHtml = `<span class="sub-status status-soon">Сьогодні!</span>`;
+          else if (isSoon) statusHtml = `<span class="sub-status status-soon">Через ${diff} дн.</span>`;
+
+          return `
+            <div class="sub-card ${isPaid ? 'paid' : isSoon ? 'soon' : ''}">
+              <div class="tx-left">
+                <div class="tx-emoji">${cat.emoji}</div>
+                <div class="tx-info">
+                  <div class="tx-cat">${escapeHtml(sub.name)}</div>
+                  <div class="tx-note">${cat.name} • ${getAccountName(sub.account)}</div>
+                  ${statusHtml}
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                <div class="tabular" style="font-size:15px;font-weight:700;">${formatMoney(sub.amount)}</div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  ${isPaid
+                    ? `<button type="button" class="btn-mini btn-mini-ghost" data-unpay-sub="${sub.id}">Скасувати</button>`
+                    : `<button type="button" class="btn-mini btn-mini-emerald" data-pay-sub="${sub.id}">Оплачено</button>`
+                  }
+                  <button type="button" class="tx-del" data-del-sub="${sub.id}" title="Видалити підписку" aria-label="Видалити">
+                    <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==============================
+      // 11. RENDERING: GOALS ("БАНКИ")
+      // ==============================
+      function renderGoals() {
+        const savedTotal = state.meta.goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+        const targetTotal = state.meta.goals.reduce((s, g) => s + (Number(g.target) || 0), 0);
+
+        document.getElementById('goalsSavedTotal').textContent = formatMoney(savedTotal);
+        document.getElementById('goalsTargetTotal').textContent = `з ${formatMoney(targetTotal)}`;
+
+        const listEl = document.getElementById('goalsList');
+        if (state.meta.goals.length === 0) {
+          listEl.innerHTML = `<div class="card muted-empty">У вас ще немає «Банок». Створіть ціль накопичення та поповнюйте її з будь-якого рахунку.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = state.meta.goals.map((goal) => {
+          const target = Math.max(1, Number(goal.target) || 1);
+          const saved = Math.max(0, Number(goal.saved) || 0);
+          const pct = Math.min(100, Math.round((saved / target) * 100));
+          const isDone = saved >= target;
+
+          return `
+            <div class="goal-card">
+              <div class="goal-top">
+                <div class="goal-head-left">
+                  <div class="goal-emoji">${goal.emoji || '🎯'}</div>
+                  <div style="min-width:0;">
+                    <div class="goal-name">${escapeHtml(goal.name)}</div>
+                    <div class="goal-amounts tabular">${formatMoney(saved)} з ${formatMoney(target)}</div>
+                  </div>
+                </div>
+                <span class="goal-pct-badge tabular" style="${isDone ? 'background:var(--emerald-soft);color:#34D399;' : ''}">${pct}%</span>
+              </div>
+
+              <div class="progress-track">
+                <div class="progress-fill ${isDone ? 'fill-green' : 'fill-indigo'}" style="width:${pct}%;"></div>
+              </div>
+
+              <div class="goal-actions">
+                <button type="button" class="btn btn-primary" style="padding:10px 12px;font-size:13px;" data-topup-goal="${goal.id}">
+                  Поповнити банку
+                </button>
+                <button type="button" class="icon-btn" data-del-goal="${goal.id}" title="Видалити ціль" aria-label="Видалити">
+                  <i data-lucide="trash-2" style="width:16px;height:16px;color:var(--coral);"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderAnalytics();
+        renderSubscriptions();
+        renderGoals();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // ==============================
+      // 12. QUICK INPUT BOTTOM SHEET
+      // ==============================
+      function renderQuickCategories() {
+        const grid = document.getElementById('quickCatGrid');
+        const cats = state.quickType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        grid.classList.toggle('cols-4', state.quickType === 'income');
+
+        if (!cats.some((c) => c.id === state.quickCat)) {
+          state.quickCat = cats[0].id;
+        }
+
+        grid.innerHTML = cats.map((c) => `
+          <button type="button" class="cat-btn ${state.quickCat === c.id ? 'active' : ''}" data-qcat="${c.id}">
+            <span class="em">${c.emoji}</span>
+            <span class="lbl">${escapeHtml(c.name)}</span>
+          </button>
+        `).join('');
+      }
+
+      function updateKeypadDisplay() {
+        const display = state.quickAmountStr.replace('.', ',');
+        document.getElementById('keypadAmount').textContent = display;
+      }
+
+      function handleKeypadPress(key) {
+        haptic('light');
+        let s = state.quickAmountStr;
+        if (key === 'back') {
+          s = s.length > 1 ? s.slice(0, -1) : '0';
+        } else if (key === '.') {
+          if (!s.includes('.')) s += '.';
+        } else {
+          if (s.includes('.')) {
+            const dec = s.split('.')[1];
+            if (dec.length >= 2) return;
+          }
+          if (s === '0') s = key;
+          else if (s.length < 10) s += key;
+        }
+        state.quickAmountStr = s;
+        updateKeypadDisplay();
+      }
+
+      function openQuickAdd() {
+        haptic('light');
+        state.quickAmountStr = '0';
+        document.getElementById('quickNoteInput').value = '';
+        updateKeypadDisplay();
+        renderQuickCategories();
+        openOverlay('quickAddOverlay');
+      }
+
+      async function saveQuickTransaction() {
+        const amount = parseFloat(state.quickAmountStr);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          haptic('error');
+          showToast('Введіть суму більше 0 ₴');
+          return;
+        }
+
+        const now = new Date();
+        const mk = getMonthKey(now);
+        const tx = {
+          id: uid(),
+          type: state.quickType,
+          amount: Math.round(amount * 100) / 100,
+          category: state.quickCat,
+          account: state.quickAcc,
+          note: document.getElementById('quickNoteInput').value.trim(),
+          date: now.toISOString()
+        };
+
+        if (!state.txByMonth[mk]) state.txByMonth[mk] = [];
+        state.txByMonth[mk].unshift(tx);
+        await saveMonthTx(mk);
+
+        closeOverlay('quickAddOverlay');
+        haptic('success');
+        showToast(tx.type === 'income' ? `Дохід +${formatMoney(tx.amount)} збережено` : `Витрату ${formatMoney(tx.amount)} збережено`);
+        renderAll();
+      }
+
+      // ==============================
+      // 13. ACTIONS: SUBS, GOALS, ACCOUNTS, BACKUP
+      // ==============================
+      async function markSubPaid(subId) {
+        const sub = state.meta.subscriptions.find((s) => s.id === subId);
+        if (!sub) return;
+        const now = new Date();
+        const mk = getMonthKey(now);
+        if (!state.meta.paidSubs[mk]) state.meta.paidSubs[mk] = {};
+        if (state.meta.paidSubs[mk][subId]) return;
+
+        const tx = {
+          id: uid(),
+          type: 'expense',
+          amount: Number(sub.amount) || 0,
+          category: sub.category || 'subscriptions',
+          account: sub.account || 'card',
+          note: `Оплата: ${sub.name} #регулярне`,
+          date: now.toISOString()
+        };
+
+        if (!state.txByMonth[mk]) state.txByMonth[mk] = [];
+        state.txByMonth[mk].unshift(tx);
+        state.meta.paidSubs[mk][subId] = tx.id;
+
+        await saveMonthTx(mk);
+        await saveMeta();
+        haptic('success');
+        showToast(`«${sub.name}» оплачено (${formatMoney(sub.amount)})`);
+        renderAll();
+      }
+
+      async function unmarkSubPaid(subId) {
+        const mk = getMonthKey(new Date());
+        if (!state.meta.paidSubs[mk] || !state.meta.paidSubs[mk][subId]) return;
+        const linkedTxId = state.meta.paidSubs[mk][subId];
+        delete state.meta.paidSubs[mk][subId];
+
+        if (state.txByMonth[mk]) {
+          state.txByMonth[mk] = state.txByMonth[mk].filter((t) => t.id !== linkedTxId);
+          await saveMonthTx(mk);
+        }
+        await saveMeta();
+        haptic('light');
+        showToast('Статус оплати скасовано');
+        renderAll();
+      }
+
+      async function deleteTransaction(txId, monthKey) {
+        if (!state.txByMonth[monthKey]) return;
+        state.txByMonth[monthKey] = state.txByMonth[monthKey].filter((t) => t.id !== txId);
+        // Also unlink if it was a paid subscription
+        if (state.meta.paidSubs[monthKey]) {
+          Object.keys(state.meta.paidSubs[monthKey]).forEach((subId) => {
+            if (state.meta.paidSubs[monthKey][subId] === txId) {
+              delete state.meta.paidSubs[monthKey][subId];
+            }
+          });
+          await saveMeta();
+        }
+        await saveMonthTx(monthKey);
+        haptic('light');
+        showToast('Операцію видалено');
+        renderAll();
+      }
+
+      function openEditAccount(accId) {
+        const acc = ACCOUNTS.find((a) => a.id === accId);
+        if (!acc) return;
+        state.editingAccId = accId;
+        document.getElementById('accModalTitle').textContent = `${acc.emoji} ${acc.name}`;
+        document.getElementById('accInitInput').value = state.meta.accounts[accId] || 0;
+        openOverlay('accountModalOverlay');
+      }
+
+      async function saveAccountBalance() {
+        const accId = state.editingAccId;
+        if (!accId) return;
+        const val = parseFloat(document.getElementById('accInitInput').value);
+        state.meta.accounts[accId] = Number.isFinite(val) ? val : 0;
+        await saveMeta();
+        closeOverlay('accountModalOverlay');
+        haptic('success');
+        showToast('Початковий баланс оновлено');
+        renderAll();
+      }
+
+      async function saveNewSubscription() {
+        const name = document.getElementById('subNameInput').value.trim();
+        const amount = parseFloat(document.getElementById('subAmountInput').value);
+        const day = parseInt(document.getElementById('subDayInput').value, 10);
+        const category = document.getElementById('subCatSelect').value;
+        const account = document.getElementById('subAccSelect').value;
+
+        if (!name || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(day) || day < 1 || day > 31) {
+          haptic('error');
+          showToast('Заповніть назву, суму та число (1–31)');
+          return;
+        }
+
+        state.meta.subscriptions.push({
+          id: uid(),
+          name,
+          amount: Math.round(amount * 100) / 100,
+          day,
+          category,
+          account
+        });
+
+        await saveMeta();
+        document.getElementById('subNameInput').value = '';
+        document.getElementById('subAmountInput').value = '';
+        document.getElementById('subDayInput').value = '';
+        closeOverlay('subModalOverlay');
+        haptic('success');
+        showToast(`Платіж «${name}» додано`);
+        renderAll();
+      }
+
+      function renderGoalEmojiPicker() {
+        const wrap = document.getElementById('goalEmojiPicker');
+        wrap.innerHTML = GOAL_EMOJIS.map((em) => `
+          <button type="button" class="emoji-opt ${state.selectedGoalEmoji === em ? 'active' : ''}" data-gemoji="${em}">${em}</button>
+        `).join('');
+      }
+
+      async function saveNewGoal() {
+        const name = document.getElementById('goalNameInput').value.trim();
+        const target = parseFloat(document.getElementById('goalTargetInput').value);
+        const saved = parseFloat(document.getElementById('goalSavedInput').value) || 0;
+
+        if (!name || !Number.isFinite(target) || target <= 0) {
+          haptic('error');
+          showToast('Введіть назву та цільову суму');
+          return;
+        }
+
+        state.meta.goals.push({
+          id: uid(),
+          name,
+          target: Math.round(target * 100) / 100,
+          saved: Math.max(0, Math.round(saved * 100) / 100),
+          emoji: state.selectedGoalEmoji
+        });
+
+        await saveMeta();
+        document.getElementById('goalNameInput').value = '';
+        document.getElementById('goalTargetInput').value = '';
+        document.getElementById('goalSavedInput').value = '0';
+        closeOverlay('goalModalOverlay');
+        haptic('success');
+        showToast(`Банку «${name}» створено`);
+        renderAll();
+      }
+
+      function openTopUpGoal(goalId) {
+        const goal = state.meta.goals.find((g) => g.id === goalId);
+        if (!goal) return;
+        state.topUpGoalId = goalId;
+        document.getElementById('topUpGoalTitle').textContent = `${goal.emoji} ${goal.name}`;
+        document.getElementById('topUpAmountInput').value = '';
+        openOverlay('topUpGoalOverlay');
+      }
+
+      async function confirmTopUpGoal() {
+        const goal = state.meta.goals.find((g) => g.id === state.topUpGoalId);
+        if (!goal) return;
+        const amount = parseFloat(document.getElementById('topUpAmountInput').value);
+        const acc = document.getElementById('topUpAccSelect').value;
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+          haptic('error');
+          showToast('Введіть коректну суму');
+          return;
+        }
+
+        const now = new Date();
+        const mk = getMonthKey(now);
+        goal.saved = Math.round(((Number(goal.saved) || 0) + amount) * 100) / 100;
+
+        const tx = {
+          id: uid(),
+          type: 'expense',
+          amount: Math.round(amount * 100) / 100,
+          category: 'other_exp',
+          account: acc,
+          note: `Поповнення банки «${goal.name}» #ціль`,
+          date: now.toISOString()
+        };
+
+        if (!state.txByMonth[mk]) state.txByMonth[mk] = [];
+        state.txByMonth[mk].unshift(tx);
+
+        await saveMonthTx(mk);
+        await saveMeta();
+        closeOverlay('topUpGoalOverlay');
+        haptic('success');
+        showToast(`Банку поповнено на ${formatMoney(amount)}`);
+        renderAll();
+      }
+
+      function openLimitsModal() {
+        const container = document.getElementById('limitsFormFields');
+        container.innerHTML = EXPENSE_CATEGORIES.map((cat) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <span style="font-size:13.5px;">${cat.emoji} ${escapeHtml(cat.name)}</span>
+            <input type="number" min="0" step="100" class="input tabular" style="width:120px;padding:8px 10px;" data-limit-cat="${cat.id}" value="${state.meta.limits[cat.id] || ''}" placeholder="0 ₴" />
+          </div>
+        `).join('');
+        openOverlay('limitsModalOverlay');
+      }
+
+      async function saveLimits() {
+        const inputs = document.querySelectorAll('[data-limit-cat]');
+        const newLimits = {};
+        inputs.forEach((inp) => {
+          const catId = inp.getAttribute('data-limit-cat');
+          const val = parseFloat(inp.value);
+          if (Number.isFinite(val) && val > 0) {
+            newLimits[catId] = Math.round(val);
+          }
+        });
+        state.meta.limits = newLimits;
+        await saveMeta();
+        closeOverlay('limitsModalOverlay');
+        haptic('success');
+        showToast('Місячні ліміти збережено');
+        renderAnalytics();
+      }
+
+      function exportBackupJson() {
+        const payload = {
+          app: 'Розумний Гаманець',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          meta: state.meta,
+          txByMonth: state.txByMonth
+        };
+        const json = JSON.stringify(payload, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `rozumniy_gamanets_backup_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        haptic('success');
+        showToast('Резервну копію JSON завантажено');
+      }
+
+      async function importBackupJson(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object' || !parsed.meta || !parsed.txByMonth) {
+            throw new Error('Invalid format');
+          }
+          await clearAllData();
+          state.meta = Object.assign(createDefaultMeta(), parsed.meta);
+          state.meta.accounts = Object.assign({ card: 0, cash: 0, stash: 0 }, parsed.meta.accounts || {});
+          state.txByMonth = parsed.txByMonth || {};
+
+          await saveMeta();
+          for (const mk of Object.keys(state.txByMonth)) {
+            await saveMonthTx(mk);
+          }
+          closeOverlay('settingsModalOverlay');
+          renderAll();
+          haptic('success');
+          showToast('Дані успішно імпортовано');
+        } catch (e) {
+          haptic('error');
+          showToast('Помилка: некоректний JSON-файл');
+        }
+      }
+
+      // ==============================
+      // 14. OVERLAYS & CONFIRM DIALOG
+      // ==============================
+      function openOverlay(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('open');
+        el.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeOverlay(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('open');
+        el.setAttribute('aria-hidden', 'true');
+      }
+
+      function askConfirm(title, text, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalText').textContent = text;
+        state.pendingConfirmAction = onConfirm;
+        openOverlay('confirmModalOverlay');
+      }
+
+      // ==============================
+      // 15. TAB SWITCHING & EVENTS
+      // ==============================
+      function switchTab(tab) {
+        if (state.activeTab === tab) return;
+        haptic('light');
+        state.activeTab = tab;
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+        const target = document.getElementById(`screen-${tab}`);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('.dock-tab').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+
+        if (tab === 'analytics') {
+          renderAnalytics();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function bindEvents() {
+        // Dock tabs
+        document.querySelectorAll('.dock-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        // Quick Add open
+        document.getElementById('openQuickAddBtn').addEventListener('click', openQuickAdd);
+
+        // Close overlays via backdrop or close button
+        document.querySelectorAll('.overlay').forEach((ov) => {
+          ov.addEventListener('click', (e) => {
+            if (e.target === ov) closeOverlay(ov.id);
+          });
+        });
+
+        document.querySelectorAll('[data-close-overlay]').forEach((btn) => {
+          btn.addEventListener('click', () => closeOverlay(btn.getAttribute('data-close-overlay')));
+        });
+
+        // Quick Add: Expense / Income toggle
+        document.getElementById('typeExpBtn').addEventListener('click', () => {
+          haptic('light');
+          state.quickType = 'expense';
+          document.getElementById('typeExpBtn').className = 'segment-btn active-exp';
+          document.getElementById('typeIncBtn').className = 'segment-btn';
+          renderQuickCategories();
+        });
+
+        document.getElementById('typeIncBtn').addEventListener('click', () => {
+          haptic('light');
+          state.quickType = 'income';
+          document.getElementById('typeIncBtn').className = 'segment-btn active-inc';
+          document.getElementById('typeExpBtn').className = 'segment-btn';
+          renderQuickCategories();
+        });
+
+        // Quick Add: Account pills
+        document.getElementById('quickAccRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-acc]');
+          if (!btn) return;
+          haptic('light');
+          state.quickAcc = btn.getAttribute('data-acc');
+          document.querySelectorAll('#quickAccRow .pill-opt').forEach((el) => {
+            el.classList.toggle('active', el === btn);
+          });
+        });
+
+        // Quick Add: Category grid
+        document.getElementById('quickCatGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-qcat]');
+          if (!btn) return;
+          haptic('light');
+          state.quickCat = btn.getAttribute('data-qcat');
+          renderQuickCategories();
+        });
+
+        // Quick Add: Custom Keypad
+        document.getElementById('customKeypad').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-key]');
+          if (!btn) return;
+          handleKeypadPress(btn.getAttribute('data-key'));
+        });
+
+        document.getElementById('saveTxBtn').addEventListener('click', saveQuickTransaction);
+
+        // Analytics month switcher
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+          haptic('light');
+          state.analyticsMonth = shiftMonthKey(state.analyticsMonth, -1);
+          renderAnalytics();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+          haptic('light');
+          state.analyticsMonth = shiftMonthKey(state.analyticsMonth, 1);
+          renderAnalytics();
+        });
+
+        // Limits modal
+        document.getElementById('openLimitsModalBtn').addEventListener('click', () => {
+          haptic('light');
+          openLimitsModal();
+        });
+        document.getElementById('saveLimitsBtn').addEventListener('click', saveLimits);
+
+        // Subscriptions modal
+        document.getElementById('openAddSubBtn').addEventListener('click', () => {
+          haptic('light');
+          openOverlay('subModalOverlay');
+        });
+        document.getElementById('saveSubBtn').addEventListener('click', saveNewSubscription);
+
+        // Goals modal
+        document.getElementById('openAddGoalBtn').addEventListener('click', () => {
+          haptic('light');
+          renderGoalEmojiPicker();
+          openOverlay('goalModalOverlay');
+        });
+
+        document.getElementById('goalEmojiPicker').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-gemoji]');
+          if (!btn) return;
+          haptic('light');
+          state.selectedGoalEmoji = btn.getAttribute('data-gemoji');
+          renderGoalEmojiPicker();
+        });
+
+        document.getElementById('saveGoalBtn').addEventListener('click', saveNewGoal);
+        document.getElementById('confirmTopUpBtn').addEventListener('click', confirmTopUpGoal);
+
+        // Account balance save
+        document.getElementById('saveAccBalanceBtn').addEventListener('click', saveAccountBalance);
+
+        // Settings & Demo & Backup
+        document.getElementById('openSettingsBtn').addEventListener('click', () => {
+          haptic('light');
+          openOverlay('settingsModalOverlay');
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
+        document.getElementById('importJsonTriggerBtn').addEventListener('click', () => {
+          document.getElementById('importJsonInput').click();
+        });
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          importBackupJson(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('loadDemoMainBtn').addEventListener('click', loadDemoData);
+        document.getElementById('settingsLoadDemoBtn').addEventListener('click', async () => {
+          closeOverlay('settingsModalOverlay');
+          await loadDemoData();
+        });
+
+        document.getElementById('quickClearDemoBtn').addEventListener('click', clearAllData);
+
+        document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+          closeOverlay('settingsModalOverlay');
+          askConfirm(
+            'Очистити всі дані?',
+            'Усі операції, рахунки, підписки, ліміти та цілі будуть видалені без можливості відновлення (якщо немає JSON-копії).',
+            clearAllData
+          );
+        });
+
+        document.getElementById('confirmModalOkBtn').addEventListener('click', async () => {
+          closeOverlay('confirmModalOverlay');
+          if (typeof state.pendingConfirmAction === 'function') {
+            const fn = state.pendingConfirmAction;
+            state.pendingConfirmAction = null;
+            await fn();
+          }
+        });
+
+        // Delegated clicks for dynamically rendered elements
+        document.body.addEventListener('click', async (e) => {
+          const editAcc = e.target.closest('[data-edit-acc]');
+          if (editAcc) {
+            haptic('light');
+            openEditAccount(editAcc.getAttribute('data-edit-acc'));
+            return;
+          }
+
+          const paySub = e.target.closest('[data-pay-sub]');
+          if (paySub) {
+            await markSubPaid(paySub.getAttribute('data-pay-sub'));
+            return;
+          }
+
+          const unpaySub = e.target.closest('[data-unpay-sub]');
+          if (unpaySub) {
+            await unmarkSubPaid(unpaySub.getAttribute('data-unpay-sub'));
+            return;
+          }
+
+          const delSub = e.target.closest('[data-del-sub]');
+          if (delSub) {
+            const id = delSub.getAttribute('data-del-sub');
+            state.meta.subscriptions = state.meta.subscriptions.filter((s) => s.id !== id);
+            await saveMeta();
+            haptic('light');
+            showToast('Підписку видалено');
+            renderAll();
+            return;
+          }
+
+          const delTx = e.target.closest('[data-del-tx]');
+          if (delTx) {
+            await deleteTransaction(
+              delTx.getAttribute('data-del-tx'),
+              delTx.getAttribute('data-del-month')
+            );
+            return;
+          }
+
+          const topUpGoal = e.target.closest('[data-topup-goal]');
+          if (topUpGoal) {
+            haptic('light');
+            openTopUpGoal(topUpGoal.getAttribute('data-topup-goal'));
+            return;
+          }
+
+          const delGoal = e.target.closest('[data-del-goal]');
+          if (delGoal) {
+            const id = delGoal.getAttribute('data-del-goal');
+            state.meta.goals = state.meta.goals.filter((g) => g.id !== id);
+            await saveMeta();
+            haptic('light');
+            showToast('Ціль видалено');
+            renderAll();
+          }
+        });
+      }
+
+      // ==============================
+      // 16. INIT
+      // ==============================
+      async function init() {
+        bindEvents();
+        await loadAllData();
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
