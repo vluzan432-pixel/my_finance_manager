@@ -459,8 +459,107 @@
       margin-top: 8px;
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px 10px;
       flex-wrap: wrap;
+    }
+
+    .safe-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .salary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(99, 102, 241, 0.38);
+      background: rgba(99, 102, 241, 0.14);
+      color: #C7D2FE;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .salary-pill:active {
+      transform: scale(0.95);
+    }
+
+    .salary-pill.received {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+    }
+
+    .safe-mode-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .safe-mode-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .safe-mode-btn.active {
+      background: rgba(99, 102, 241, 0.28);
+      color: #EEF2FF;
+    }
+
+    .deficit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      color: #FDA4AF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--indigo);
+      cursor: pointer;
     }
 
     /* Empty Onboarding Card */
@@ -1429,14 +1528,22 @@
 
         <!-- Safe to spend today -->
         <section class="card safe-card" id="safeSpendCard">
+          <div class="safe-header">
+            <span style="font-size:12px;font-weight:600;color:var(--text-muted);">Можна витратити сьогодні</span>
+            <button type="button" class="salary-pill" id="openSalaryModalBtn">+ Очікувана ЗП</button>
+          </div>
           <div class="safe-row">
             <div>
-              <div style="font-size:12px;font-weight:600;color:var(--text-muted);">Можна витратити сьогодні</div>
               <div class="safe-value tabular" id="safeSpendVal">0 ₴</div>
+              <div id="safeDeficitWrap"></div>
             </div>
             <div style="text-align:right;font-size:12px;color:var(--text-muted);" id="safeDaysLeft">
               До кінця місяця: — дн.
             </div>
+          </div>
+          <div class="safe-mode-switch" id="safeModeSwitch" style="display:none;">
+            <button type="button" class="safe-mode-btn active" data-safe-mode="with_salary">З урахуванням ЗП</button>
+            <button type="button" class="safe-mode-btn" data-safe-mode="until_payday">До ЗП (по факту)</button>
           </div>
           <div class="safe-meta" id="safeSpendMeta">
             <span>Неоплачені регулярні: 0 ₴</span>
@@ -1522,6 +1629,14 @@
           <div class="stat-label">Забирають за рік</div>
           <div class="stat-val tabular" style="color:#A5B4FC;" id="subsYearTotal">0 ₴</div>
         </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(99,102,241,0.28);background:rgba(99,102,241,0.09);">
+        <div style="min-width:0;">
+          <div style="font-size:12px;color:var(--text-muted);">Очікуваний дохід (ЗП / аванс)</div>
+          <div class="tabular" style="font-size:14px;font-weight:700;margin-top:2px;" id="subsSalarySummary">Не налаштовано</div>
+        </div>
+        <button type="button" class="btn-mini btn-mini-indigo" id="subsOpenSalaryBtn">Налаштувати</button>
       </div>
 
       <button type="button" class="btn btn-primary" id="openAddSubBtn" style="margin-bottom:14px;">
@@ -1636,10 +1751,10 @@
         </button>
       </div>
       <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;" id="accModalHint">
-        Вкажіть початковий баланс рахунку. Поточний баланс розраховується автоматично з урахуванням усіх операцій.
+        Вкажіть фактичний поточний баланс на рахунку — додаток сам скоригує стартову точку з урахуванням уже доданих операцій.
       </p>
       <div class="field">
-        <label for="accInitInput">Початковий баланс (₴)</label>
+        <label for="accInitInput">Поточний баланс зараз (₴)</label>
         <input type="number" step="0.01" class="input tabular" id="accInitInput" placeholder="0" />
       </div>
       <button type="button" class="btn btn-primary" id="saveAccBalanceBtn">Зберегти баланс</button>
@@ -1763,6 +1878,44 @@
       </p>
       <div id="limitsFormFields" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
       <button type="button" class="btn btn-primary" id="saveLimitsBtn">Зберегти ліміти</button>
+    </div>
+  </div>
+
+  <!-- EXPECTED SALARY MODAL -->
+  <div class="overlay center" id="salaryModalOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title">💼 Очікувана ЗП / Дохід</div>
+        <button type="button" class="icon-btn" data-close-overlay="salaryModalOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+        Вкажіть стабільний дохід і вікно дат (наприклад, 24–29 число), щоб майбутні підписки не заганяли денний ліміт у мінус до зарплати.
+      </p>
+      <label class="check-row" for="salaryEnabledInput">
+        <span>Враховувати очікувану ЗП</span>
+        <input type="checkbox" id="salaryEnabledInput" />
+      </label>
+      <div class="field">
+        <label for="salaryAmountInput">Очікувана сума (₴)</label>
+        <input type="number" min="0" step="100" class="input tabular" id="salaryAmountInput" placeholder="30000" />
+      </div>
+      <div class="bento-row-2">
+        <div class="field">
+          <label for="salaryDayFromInput">Очікую з числа</label>
+          <input type="number" min="1" max="31" class="input tabular" id="salaryDayFromInput" placeholder="24" />
+        </div>
+        <div class="field">
+          <label for="salaryDayToInput">По число</label>
+          <input type="number" min="1" max="31" class="input tabular" id="salaryDayToInput" placeholder="29" />
+        </div>
+      </div>
+      <label class="check-row" for="salaryReceivedInput">
+        <span>ЗП цього місяця вже отримано</span>
+        <input type="checkbox" id="salaryReceivedInput" />
+      </label>
+      <button type="button" class="btn btn-primary" id="saveSalaryBtn">Зберегти налаштування ЗП</button>
     </div>
   </div>
 
@@ -2016,6 +2169,14 @@
           paidSubs: {}, // { 'YYYY_MM': { subId: txId } }
           goals: [],
           limits: {}, // { catId: amount }
+          expectedIncome: {
+            enabled: false,
+            amount: 0,
+            dayFrom: 24,
+            dayTo: 29,
+            receivedMonths: {} // { 'YYYY_MM': true/false }
+          },
+          safeSpendMode: 'with_salary', // 'with_salary' | 'until_payday'
           isDemo: false
         };
       }
@@ -2179,6 +2340,12 @@
             state.meta.limits = parsed.limits || {};
             state.meta.subscriptions = Array.isArray(parsed.subscriptions) ? parsed.subscriptions : [];
             state.meta.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
+            state.meta.expectedIncome = Object.assign(
+              { enabled: false, amount: 0, dayFrom: 24, dayTo: 29, receivedMonths: {} },
+              parsed.expectedIncome || {}
+            );
+            state.meta.expectedIncome.receivedMonths = state.meta.expectedIncome.receivedMonths || {};
+            state.meta.safeSpendMode = parsed.safeSpendMode || 'with_salary';
           } catch (e) {
             state.meta = createDefaultMeta();
           }
@@ -2275,6 +2442,14 @@
             transport: 2000,
             entertainment: 2500
           },
+          expectedIncome: {
+            enabled: true,
+            amount: 34000,
+            dayFrom: 24,
+            dayTo: 29,
+            receivedMonths: {}
+          },
+          safeSpendMode: 'with_salary',
           isDemo: true
         };
 
@@ -2309,6 +2484,85 @@
       function getUnpaidSubsForMonth(monthKey) {
         const paidMap = state.meta.paidSubs[monthKey] || {};
         return state.meta.subscriptions.filter((s) => !paidMap[s.id]);
+      }
+
+      function isExpectedSalaryReceived(monthKey) {
+        const ei = state.meta.expectedIncome || {};
+        if (!ei.enabled || !(Number(ei.amount) > 0)) return false;
+        const manual = ei.receivedMonths ? ei.receivedMonths[monthKey] : undefined;
+        if (typeof manual === 'boolean') return manual;
+        // Auto-detect if user already logged a salary income >= 50% of expected salary this month
+        const monthTx = state.txByMonth[monthKey] || [];
+        const loggedSalary = monthTx
+          .filter((t) => t.type === 'income' && t.category === 'salary')
+          .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        return loggedSalary >= Number(ei.amount) * 0.5;
+      }
+
+      function computeCashFlow(now) {
+        const mk = getMonthKey(now);
+        const today = now.getDate();
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const daysLeftInMonth = Math.max(1, daysInMonth - today + 1);
+
+        const balances = computeAccountBalances();
+        const totalBalance = balances.card + balances.cash + balances.stash;
+
+        const unpaidSubs = getUnpaidSubsForMonth(mk);
+        const unpaidTotal = unpaidSubs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+
+        const ei = state.meta.expectedIncome || { enabled: false, amount: 0, dayFrom: 24, dayTo: 29 };
+        const salaryEnabled = Boolean(ei.enabled && Number(ei.amount) > 0);
+        const salaryAmount = salaryEnabled ? Number(ei.amount) : 0;
+        const dayFrom = Math.min(31, Math.max(1, Number(ei.dayFrom) || 24));
+        const dayTo = Math.min(31, Math.max(dayFrom, Number(ei.dayTo) || 29));
+        const salaryReceived = isExpectedSalaryReceived(mk);
+        const salaryPending = salaryEnabled && !salaryReceived;
+
+        // Bills due BEFORE payday vs ON/AFTER payday
+        const unpaidBeforePayday = salaryPending
+          ? unpaidSubs.filter((s) => s.day < dayFrom).reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
+          : unpaidTotal;
+        const unpaidAfterPayday = Math.max(0, unpaidTotal - unpaidBeforePayday);
+
+        // Days until payday window opens (at least 1 day)
+        const daysUntilPayday = today < dayFrom ? Math.max(1, dayFrom - today) : 1;
+
+        // Mode 1: With expected salary (full month pool)
+        const poolWithSalary = totalBalance + (salaryPending ? salaryAmount : 0) - unpaidTotal;
+        const dailyWithSalary = poolWithSalary / daysLeftInMonth;
+
+        // Mode 2: Until payday (only current cash & bills due before payday)
+        const poolUntilPayday = totalBalance - unpaidBeforePayday;
+        const dailyUntilPayday = poolUntilPayday / daysUntilPayday;
+
+        const mode = salaryPending ? (state.meta.safeSpendMode || 'with_salary') : 'with_salary';
+        const activePool = mode === 'until_payday' ? poolUntilPayday : poolWithSalary;
+        const activeDailyRaw = mode === 'until_payday' ? dailyUntilPayday : dailyWithSalary;
+        const activeDays = mode === 'until_payday' ? daysUntilPayday : daysLeftInMonth;
+
+        return {
+          totalBalance,
+          balances,
+          unpaidSubs,
+          unpaidTotal,
+          unpaidBeforePayday,
+          unpaidAfterPayday,
+          daysLeftInMonth,
+          daysUntilPayday,
+          salaryEnabled,
+          salaryAmount,
+          dayFrom,
+          dayTo,
+          salaryReceived,
+          salaryPending,
+          mode,
+          activePool,
+          activeDailyRaw,
+          safeDaily: Math.max(0, Math.floor(activeDailyRaw)),
+          deficit: activePool < 0 ? Math.abs(activePool) : 0,
+          activeDays
+        };
       }
 
       function renderDashboard() {
@@ -2349,22 +2603,61 @@
           </button>
         `).join('');
 
-        // Safe to spend today:
-        // (Current balance - Sum of unpaid subscriptions/utilities this month) / Days left in month
-        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-        const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
-        const unpaidSubs = getUnpaidSubsForMonth(curMonthKey);
-        const unpaidSum = unpaidSubs.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
-        const safeDaily = (totalBalance - unpaidSum) / daysLeft;
+        // Smart Cash-Flow Safe-to-Spend calculation
+        const cf = computeCashFlow(now);
+        const unpaidSubs = cf.unpaidSubs;
+
+        const salaryPill = document.getElementById('openSalaryModalBtn');
+        if (cf.salaryEnabled) {
+          salaryPill.classList.toggle('received', cf.salaryReceived);
+          salaryPill.textContent = cf.salaryReceived
+            ? `✓ ЗП отримано`
+            : `💼 ЗП ${cf.dayFrom}–${cf.dayTo}: +${formatMoney(cf.salaryAmount)}`;
+        } else {
+          salaryPill.classList.remove('received');
+          salaryPill.textContent = '+ Очікувана ЗП';
+        }
+
+        const modeSwitch = document.getElementById('safeModeSwitch');
+        modeSwitch.style.display = cf.salaryPending ? 'inline-grid' : 'none';
+        modeSwitch.querySelectorAll('[data-safe-mode]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-safe-mode') === cf.mode);
+        });
 
         const safeCard = document.getElementById('safeSpendCard');
-        safeCard.classList.toggle('warning', safeDaily < 0);
-        document.getElementById('safeSpendVal').textContent = formatMoney(Math.floor(safeDaily));
-        document.getElementById('safeDaysLeft').textContent = `До кінця місяця: ${daysLeft} дн.`;
-        document.getElementById('safeSpendMeta').innerHTML = `
-          <span>Неоплачені регулярні: <strong class="tabular" style="color:var(--text);">${formatMoney(unpaidSum)}</strong></span>
-          <span>Доступно: <strong class="tabular" style="color:var(--text);">${formatMoney(totalBalance - unpaidSum)}</strong></span>
-        `;
+        safeCard.classList.toggle('warning', cf.deficit > 0);
+        document.getElementById('safeSpendVal').textContent = formatMoney(cf.safeDaily);
+
+        const deficitWrap = document.getElementById('safeDeficitWrap');
+        if (cf.deficit > 0) {
+          const hint = !cf.salaryEnabled
+            ? `Не вистачає ${formatMoney(cf.deficit)} — додайте ЗП або оновіть баланс`
+            : `Дефіцит бюджету: -${formatMoney(cf.deficit)}`;
+          deficitWrap.innerHTML = `<div class="deficit-pill tabular">⚠️ ${hint}</div>`;
+        } else {
+          deficitWrap.innerHTML = '';
+        }
+
+        document.getElementById('safeDaysLeft').textContent = cf.mode === 'until_payday'
+          ? `До ЗП (${cf.dayFrom}-го): ${cf.activeDays} дн.`
+          : `До кінця місяця: ${cf.activeDays} дн.`;
+
+        if (cf.salaryPending && cf.mode === 'until_payday') {
+          document.getElementById('safeSpendMeta').innerHTML = `
+            <span>Оплати до ${cf.dayFrom}-го: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidBeforePayday)}</strong></span>
+            <span>Після ЗП: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidAfterPayday)}</strong></span>
+          `;
+        } else if (cf.salaryPending) {
+          document.getElementById('safeSpendMeta').innerHTML = `
+            <span>Неоплачені регулярні: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidTotal)}</strong></span>
+            <span>Прогноз з ЗП: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.activePool)}</strong></span>
+          `;
+        } else {
+          document.getElementById('safeSpendMeta').innerHTML = `
+            <span>Неоплачені регулярні: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidTotal)}</strong></span>
+            <span>Вільно: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.activePool)}</strong></span>
+          `;
+        }
 
         // Notification Center (unpaid subs due within <= 3 days)
         const alertStack = document.getElementById('alertStack');
@@ -2621,26 +2914,29 @@
         const totalBalance = balances.card + balances.cash + balances.stash;
 
         if (mk === curMk) {
+          const cf = computeCashFlow(now);
           const daysPassed = Math.max(1, now.getDate());
           const daysRemaining = Math.max(0, daysInMonth - now.getDate());
           const dailyBurn = totalExp / daysPassed;
           const projectedRest = dailyBurn * daysRemaining;
-          const unpaidSubs = getUnpaidSubsForMonth(mk).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const projectedEndBalance = totalBalance - unpaidSubs - projectedRest;
+          const expectedBoost = cf.salaryPending ? cf.salaryAmount : 0;
+          const projectedEndBalance = totalBalance + expectedBoost - cf.unpaidTotal - projectedRest;
+          const salaryNote = cf.salaryPending ? ` та очікуваної ЗП (${cf.dayFrom}–${cf.dayTo}-го)` : '';
 
           if (projectedEndBalance >= 0) {
             insights.push({
               tone: 'good',
               emoji: '📈',
               title: 'Грошей вистачить до кінця місяця',
-              text: `Ваш темп витрат — ~${formatMoney(Math.round(dailyBurn))}/день. З урахуванням неоплачених підписок наприкінці місяця прогнозується залишок близько ${formatMoney(Math.round(projectedEndBalance))}.`
+              text: `Ваш темп витрат — ~${formatMoney(Math.round(dailyBurn))}/день. З урахуванням неоплачених підписок${salaryNote} наприкінці місяця прогнозується залишок близько ${formatMoney(Math.round(projectedEndBalance))}.`
             });
           } else {
+            const safeCap = Math.max(0, Math.floor((totalBalance + expectedBoost - cf.unpaidTotal) / Math.max(1, daysRemaining + 1)));
             insights.push({
               tone: 'danger',
               emoji: '🚨',
               title: 'Ризик перевищення бюджету',
-              text: `При темпі ~${formatMoney(Math.round(dailyBurn))}/день до кінця місяця може не вистачити ${formatMoney(Math.round(Math.abs(projectedEndBalance)))}. Зменшіть денні витрати до ${formatMoney(Math.max(0, Math.floor((totalBalance - unpaidSubs) / Math.max(1, daysRemaining + 1))))}.`
+              text: `При темпі ~${formatMoney(Math.round(dailyBurn))}/день до кінця місяця (навіть з урахуванням підписок${salaryNote}) може не вистачити ${formatMoney(Math.round(Math.abs(projectedEndBalance)))}. Орієнтир на день — до ${formatMoney(safeCap)}.`
             });
           }
         } else {
@@ -2711,6 +3007,16 @@
         const monthTotal = state.meta.subscriptions.reduce((s, x) => s + (Number(x.amount) || 0), 0);
         document.getElementById('subsMonthTotal').textContent = formatMoney(monthTotal);
         document.getElementById('subsYearTotal').textContent = formatMoney(monthTotal * 12);
+
+        const cf = computeCashFlow(now);
+        const salSum = document.getElementById('subsSalarySummary');
+        if (salSum) {
+          if (cf.salaryEnabled) {
+            salSum.textContent = `${formatMoney(cf.salaryAmount)} • ${cf.dayFrom}–${cf.dayTo} числа${cf.salaryReceived ? ' (вже отримано)' : ''}`;
+          } else {
+            salSum.textContent = 'Не налаштовано (враховуйте ЗП у ліміті)';
+          }
+        }
 
         const listEl = document.getElementById('subsList');
         if (state.meta.subscriptions.length === 0) {
@@ -2973,20 +3279,74 @@
         const acc = ACCOUNTS.find((a) => a.id === accId);
         if (!acc) return;
         state.editingAccId = accId;
+        const currentBalances = computeAccountBalances();
         document.getElementById('accModalTitle').textContent = `${acc.emoji} ${acc.name}`;
-        document.getElementById('accInitInput').value = state.meta.accounts[accId] || 0;
+        document.getElementById('accInitInput').value = Math.round((currentBalances[accId] || 0) * 100) / 100;
         openOverlay('accountModalOverlay');
       }
 
       async function saveAccountBalance() {
         const accId = state.editingAccId;
         if (!accId) return;
-        const val = parseFloat(document.getElementById('accInitInput').value);
-        state.meta.accounts[accId] = Number.isFinite(val) ? val : 0;
+        const desiredCurrent = parseFloat(document.getElementById('accInitInput').value);
+        if (!Number.isFinite(desiredCurrent)) {
+          haptic('error');
+          showToast('Введіть коректну суму');
+          return;
+        }
+        // Adjust initial offset so current calculated balance equals desiredCurrent
+        const currentBalances = computeAccountBalances();
+        const txNet = (currentBalances[accId] || 0) - (Number(state.meta.accounts[accId]) || 0);
+        state.meta.accounts[accId] = Math.round((desiredCurrent - txNet) * 100) / 100;
         await saveMeta();
         closeOverlay('accountModalOverlay');
         haptic('success');
-        showToast('Початковий баланс оновлено');
+        showToast('Баланс рахунку оновлено');
+        renderAll();
+      }
+
+      function openSalaryModal() {
+        const mk = getMonthKey(new Date());
+        const ei = state.meta.expectedIncome || { enabled: false, amount: 0, dayFrom: 24, dayTo: 29, receivedMonths: {} };
+        document.getElementById('salaryEnabledInput').checked = Boolean(ei.enabled);
+        document.getElementById('salaryAmountInput').value = ei.amount || '';
+        document.getElementById('salaryDayFromInput').value = ei.dayFrom || 24;
+        document.getElementById('salaryDayToInput').value = ei.dayTo || 29;
+        document.getElementById('salaryReceivedInput').checked = isExpectedSalaryReceived(mk);
+        openOverlay('salaryModalOverlay');
+      }
+
+      async function saveSalarySettings() {
+        const mk = getMonthKey(new Date());
+        const enabled = document.getElementById('salaryEnabledInput').checked;
+        const amount = parseFloat(document.getElementById('salaryAmountInput').value) || 0;
+        let dayFrom = parseInt(document.getElementById('salaryDayFromInput').value, 10) || 24;
+        let dayTo = parseInt(document.getElementById('salaryDayToInput').value, 10) || 29;
+        const received = document.getElementById('salaryReceivedInput').checked;
+
+        dayFrom = Math.min(31, Math.max(1, dayFrom));
+        dayTo = Math.min(31, Math.max(dayFrom, dayTo));
+
+        if (enabled && amount <= 0) {
+          haptic('error');
+          showToast('Вкажіть суму очікуваної ЗП більше 0 ₴');
+          return;
+        }
+
+        if (!state.meta.expectedIncome) {
+          state.meta.expectedIncome = { enabled: false, amount: 0, dayFrom: 24, dayTo: 29, receivedMonths: {} };
+        }
+        state.meta.expectedIncome.enabled = enabled;
+        state.meta.expectedIncome.amount = Math.round(amount * 100) / 100;
+        state.meta.expectedIncome.dayFrom = dayFrom;
+        state.meta.expectedIncome.dayTo = dayTo;
+        state.meta.expectedIncome.receivedMonths = state.meta.expectedIncome.receivedMonths || {};
+        state.meta.expectedIncome.receivedMonths[mk] = received;
+
+        await saveMeta();
+        closeOverlay('salaryModalOverlay');
+        haptic('success');
+        showToast(enabled ? `Очікувану ЗП (${dayFrom}–${dayTo}-го) збережено` : 'Врахування ЗП вимкнено');
         renderAll();
       }
 
@@ -3341,6 +3701,26 @@
 
         // Account balance save
         document.getElementById('saveAccBalanceBtn').addEventListener('click', saveAccountBalance);
+
+        // Expected Salary modal & safe-spend mode switch
+        document.getElementById('openSalaryModalBtn').addEventListener('click', () => {
+          haptic('light');
+          openSalaryModal();
+        });
+        document.getElementById('subsOpenSalaryBtn').addEventListener('click', () => {
+          haptic('light');
+          openSalaryModal();
+        });
+        document.getElementById('saveSalaryBtn').addEventListener('click', saveSalarySettings);
+
+        document.getElementById('safeModeSwitch').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-safe-mode]');
+          if (!btn) return;
+          haptic('light');
+          state.meta.safeSpendMode = btn.getAttribute('data-safe-mode');
+          await saveMeta();
+          renderDashboard();
+        });
 
         // Settings & Demo & Backup
         document.getElementById('openSettingsBtn').addEventListener('click', () => {
