@@ -29,6 +29,8 @@
       --indigo-soft: rgba(99, 102, 241, 0.16);
       --amber: #F59E0B;
       --amber-soft: rgba(245, 158, 11, 0.15);
+      --sky: #38BDF8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
       --radius-lg: 22px;
       --radius-md: 16px;
       --radius-sm: 12px;
@@ -57,6 +59,17 @@
     .tabular {
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
+    }
+
+    /* Privacy Mode Blur */
+    body.privacy-mode .money-mask {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+
+    .money-mask {
+      transition: filter 0.2s ease;
     }
 
     /* Ambient background glow */
@@ -150,6 +163,12 @@
       border-color: var(--border-strong);
     }
 
+    .icon-btn.active-toggle {
+      background: var(--indigo-soft);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #C7D2FE;
+    }
+
     /* Demo Banner */
     .demo-pill-bar {
       display: none;
@@ -178,6 +197,9 @@
       cursor: pointer;
       transition: transform 0.14s ease, opacity 0.15s ease;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .btn-mini:active {
@@ -434,6 +456,14 @@
       border-color: rgba(244, 63, 94, 0.28);
     }
 
+    .safe-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     .safe-row {
       display: flex;
       align-items: flex-end;
@@ -456,19 +486,11 @@
     .safe-meta {
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 8px;
+      margin-top: 9px;
       display: flex;
       justify-content: space-between;
       gap: 6px 10px;
       flex-wrap: wrap;
-    }
-
-    .safe-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
     }
 
     .salary-pill {
@@ -491,10 +513,39 @@
       transform: scale(0.95);
     }
 
-    .salary-pill.received {
-      border-color: rgba(16, 185, 129, 0.35);
+    .payout-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .payout-btn {
+      flex: 1 1 130px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
       background: rgba(16, 185, 129, 0.14);
       color: #6EE7B7;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.16s ease;
+    }
+
+    .payout-btn:active {
+      transform: scale(0.96);
+    }
+
+    .payout-btn.received {
+      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .safe-mode-switch {
@@ -512,7 +563,7 @@
     .safe-mode-btn {
       border: none;
       border-radius: 7px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       font-size: 11px;
       font-weight: 600;
       background: transparent;
@@ -540,26 +591,73 @@
       font-weight: 600;
     }
 
-    .check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      cursor: pointer;
-      font-size: 13.5px;
-      font-weight: 600;
+    /* Search & Tag Filter */
+    .search-bar {
+      position: relative;
+      margin-bottom: 10px;
     }
 
-    .check-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--indigo);
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 36px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--indigo);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      display: none;
+      place-items: center;
       cursor: pointer;
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    .filter-summary {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    .filter-summary.visible {
+      display: flex;
     }
 
     /* Empty Onboarding Card */
@@ -661,6 +759,11 @@
       padding: 12px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       transition: background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .tx-item:hover {
+      background: rgba(255, 255, 255, 0.03);
     }
 
     .tx-item:last-child {
@@ -696,6 +799,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .tx-acc-badge {
@@ -718,13 +822,21 @@
 
     .tx-tag {
       color: #818CF8;
-      font-weight: 500;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .tx-tag:hover {
+      background: rgba(99, 102, 241, 0.28);
     }
 
     .tx-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -736,6 +848,7 @@
 
     .tx-amount.inc { color: var(--emerald); }
     .tx-amount.exp { color: var(--text); }
+    .tx-amount.trf { color: #93C5FD; }
 
     .tx-del {
       width: 28px;
@@ -753,6 +866,23 @@
     .tx-del:hover {
       background: var(--coral-soft);
       color: var(--coral);
+    }
+
+    .tx-edit-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .tx-edit-btn:hover {
+      background: var(--indigo-soft);
+      color: #A5B4FC;
     }
 
     /* Analytics */
@@ -919,6 +1049,11 @@
       overflow: hidden;
     }
 
+    .progress-track.slim {
+      height: 5px;
+      margin-top: 6px;
+    }
+
     .progress-fill {
       height: 100%;
       border-radius: 999px;
@@ -930,7 +1065,7 @@
     .fill-red { background: linear-gradient(90deg, #F43F5E, #FB7185); }
     .fill-indigo { background: linear-gradient(90deg, #6366F1, #8B5CF6); }
 
-    /* Subscriptions */
+    /* Subscriptions & Installments */
     .stat-box {
       background: var(--glass);
       border: 1px solid var(--border);
@@ -951,23 +1086,44 @@
 
     .sub-card {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       padding: 14px;
       border-radius: 18px;
       background: var(--glass);
       border: 1px solid var(--border);
     }
 
+    .sub-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .sub-card.paid {
       border-color: rgba(16, 185, 129, 0.25);
-      opacity: 0.85;
+      opacity: 0.86;
     }
 
     .sub-card.soon {
       border-color: rgba(244, 63, 94, 0.32);
     }
+
+    .kind-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .kind-subscription { background: rgba(168, 85, 247, 0.16); color: #D8B4FE; }
+    .kind-utilities { background: rgba(99, 102, 241, 0.18); color: #C7D2FE; }
+    .kind-installment { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; }
+    .kind-deferred { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+    .kind-credit { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
 
     .sub-status {
       display: inline-block;
@@ -981,6 +1137,13 @@
     .status-paid { background: var(--emerald-soft); color: #34D399; }
     .status-soon { background: var(--coral-soft); color: #FDA4AF; }
     .status-wait { background: rgba(255, 255, 255, 0.07); color: var(--text-muted); }
+
+    .installment-bar-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
 
     /* Goals ("Банки") */
     .goal-card {
@@ -1203,10 +1366,10 @@
       font-weight: 700;
     }
 
-    /* Segmented Control */
+    /* Segmented Control (3-way) */
     .segment {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 4px;
       padding: 4px;
       border-radius: 14px;
@@ -1218,8 +1381,8 @@
     .segment-btn {
       border: none;
       border-radius: 10px;
-      padding: 9px;
-      font-size: 13.5px;
+      padding: 8px 6px;
+      font-size: 13px;
       font-weight: 700;
       background: transparent;
       color: var(--text-muted);
@@ -1237,6 +1400,11 @@
       color: #03261B;
     }
 
+    .segment-btn.active-trf {
+      background: var(--indigo);
+      color: #fff;
+    }
+
     /* Account Pills */
     .pill-row {
       display: grid;
@@ -1251,7 +1419,7 @@
       color: var(--text-muted);
       border-radius: 12px;
       padding: 8px 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
@@ -1375,6 +1543,45 @@
       color: var(--text);
     }
 
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .payout-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .payout-box-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     /* Custom Numeric Keypad */
     .keypad {
       display: grid;
@@ -1384,7 +1591,7 @@
     }
 
     .key-btn {
-      height: 48px;
+      height: 46px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.055);
@@ -1495,6 +1702,9 @@
         </div>
       </div>
       <div class="top-actions">
+        <button type="button" class="icon-btn" id="togglePrivacyBtn" title="Приховати суми" aria-label="Режим приватності">
+          <i data-lucide="eye" style="width:18px;height:18px;"></i>
+        </button>
         <button type="button" class="icon-btn" id="openSettingsBtn" title="Налаштування та резервна копія" aria-label="Налаштування">
           <i data-lucide="settings" style="width:18px;height:18px;"></i>
         </button>
@@ -1518,33 +1728,37 @@
             <span>Загальний баланс</span>
             <span style="font-size:11px;color:var(--text-dim);">Натисніть на рахунок для зміни</span>
           </div>
-          <div class="balance-amount tabular" id="totalBalanceVal">0 ₴</div>
+          <div class="balance-amount tabular money-mask" id="totalBalanceVal">0 ₴</div>
           <div class="flow-pills">
-            <span class="flow-pill inc tabular" id="monthIncPill">+0 ₴ цього місяця</span>
-            <span class="flow-pill exp tabular" id="monthExpPill">-0 ₴ цього місяця</span>
+            <span class="flow-pill inc tabular money-mask" id="monthIncPill">+0 ₴ цього місяця</span>
+            <span class="flow-pill exp tabular money-mask" id="monthExpPill">-0 ₴ цього місяця</span>
           </div>
           <div class="bento-row-3" id="accountsGrid"></div>
         </section>
 
-        <!-- Safe to spend today -->
+        <!-- Safe to spend today (2-window Advance + Salary aware) -->
         <section class="card safe-card" id="safeSpendCard">
           <div class="safe-header">
             <span style="font-size:12px;font-weight:600;color:var(--text-muted);">Можна витратити сьогодні</span>
-            <button type="button" class="salary-pill" id="openSalaryModalBtn">+ Очікувана ЗП</button>
+            <button type="button" class="salary-pill" id="openSalaryModalBtn">⚙️ Аванс / ЗП</button>
           </div>
           <div class="safe-row">
             <div>
-              <div class="safe-value tabular" id="safeSpendVal">0 ₴</div>
+              <div class="safe-value tabular money-mask" id="safeSpendVal">0 ₴</div>
               <div id="safeDeficitWrap"></div>
             </div>
             <div style="text-align:right;font-size:12px;color:var(--text-muted);" id="safeDaysLeft">
               До кінця місяця: — дн.
             </div>
           </div>
+
           <div class="safe-mode-switch" id="safeModeSwitch" style="display:none;">
-            <button type="button" class="safe-mode-btn active" data-safe-mode="with_salary">З урахуванням ЗП</button>
-            <button type="button" class="safe-mode-btn" data-safe-mode="until_payday">До ЗП (по факту)</button>
+            <button type="button" class="safe-mode-btn active" data-safe-mode="with_salary">З урахуванням виплат</button>
+            <button type="button" class="safe-mode-btn" data-safe-mode="until_payday" id="untilPaydayModeBtn">До виплати (по факту)</button>
           </div>
+
+          <div class="payout-actions-row" id="payoutActionsRow" style="display:none;"></div>
+
           <div class="safe-meta" id="safeSpendMeta">
             <span>Неоплачені регулярні: 0 ₴</span>
           </div>
@@ -1554,7 +1768,7 @@
         <section class="card empty-onboarding" id="emptyOnboarding" style="display:none;">
           <div class="empty-icon">🚀</div>
           <h3>Почніть керувати фінансами</h3>
-          <p>Додайте першу операцію кнопкою <strong>+</strong> внизу або завантажте реалістичні демо-дані, щоб одразу оцінити аналітику, графіки та цілі.</p>
+          <p>Додайте першу операцію кнопкою <strong>+</strong> внизу або завантажте реалістичні демо-дані з авансом, ЗП, оплатою частинами та цілями.</p>
           <button type="button" class="btn btn-primary" id="loadDemoMainBtn">
             <i data-lucide="sparkles" style="width:17px;height:17px;"></i>
             Завантажити демо-дані
@@ -1566,6 +1780,20 @@
         <span class="section-title">Останні операції</span>
         <span style="font-size:12px;color:var(--text-dim);" id="txCountLabel">0 записів</span>
       </div>
+
+      <!-- Search & Tag Filter -->
+      <div class="search-bar">
+        <i data-lucide="search" class="search-icon" style="width:15px;height:15px;"></i>
+        <input type="text" class="search-input" id="txSearchInput" placeholder="Пошук по нотатці, категорії або #тегу..." />
+        <button type="button" class="search-clear" id="clearSearchBtn" aria-label="Очистити пошук">
+          <i data-lucide="x" style="width:13px;height:13px;"></i>
+        </button>
+      </div>
+      <div class="filter-summary" id="filterSummaryBar">
+        <span id="filterSummaryText"></span>
+        <button type="button" class="btn-mini btn-mini-ghost" id="resetTagFilterBtn">Скинути</button>
+      </div>
+
       <div id="txFeed"></div>
     </main>
 
@@ -1586,13 +1814,13 @@
         <section class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span style="font-size:15px;font-weight:700;">Структура витрат</span>
-            <span class="tabular" style="font-size:12px;color:var(--emerald);font-weight:600;" id="analyticsIncomeSummary">Дохід: 0 ₴</span>
+            <span class="tabular money-mask" style="font-size:12px;color:var(--emerald);font-weight:600;" id="analyticsIncomeSummary">Дохід: 0 ₴</span>
           </div>
           <div class="chart-wrap">
             <canvas id="expenseChart"></canvas>
             <div class="chart-center">
               <span class="chart-center-label">Витрачено</span>
-              <span class="chart-center-val tabular" id="chartCenterTotal">0 ₴</span>
+              <span class="chart-center-val tabular money-mask" id="chartCenterTotal">0 ₴</span>
             </div>
           </div>
           <div class="cat-breakdown" id="catBreakdownList"></div>
@@ -1618,30 +1846,34 @@
       </div>
     </main>
 
-    <!-- SCREEN 3: SUBSCRIPTIONS -->
+    <!-- SCREEN 3: SUBSCRIPTIONS, INSTALLMENTS & CREDITS -->
     <main id="screen-subs" class="screen">
       <div class="bento-row-2" style="margin-bottom:12px;">
         <div class="stat-box">
           <div class="stat-label">Регулярні за місяць</div>
-          <div class="stat-val tabular" style="color:#FB7185;" id="subsMonthTotal">0 ₴</div>
+          <div class="stat-val tabular money-mask" style="color:#FB7185;" id="subsMonthTotal">0 ₴</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Забирають за рік</div>
-          <div class="stat-val tabular" style="color:#A5B4FC;" id="subsYearTotal">0 ₴</div>
+          <div class="stat-val tabular money-mask" style="color:#A5B4FC;" id="subsYearTotal">0 ₴</div>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:12px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(99,102,241,0.28);background:rgba(99,102,241,0.09);">
-        <div style="min-width:0;">
-          <div style="font-size:12px;color:var(--text-muted);">Очікуваний дохід (ЗП / аванс)</div>
-          <div class="tabular" style="font-size:14px;font-weight:700;margin-top:2px;" id="subsSalarySummary">Не налаштовано</div>
+      <!-- Expected Income (Advance + Salary) Summary Card -->
+      <div class="card" style="margin-bottom:12px;padding:14px 15px;border-color:rgba(99,102,241,0.28);background:rgba(99,102,241,0.09);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="min-width:0;">
+            <div style="font-size:12px;color:var(--text-muted);">Очікувані виплати (Аванс + ЗП)</div>
+            <div class="tabular money-mask" style="font-size:13.5px;font-weight:700;margin-top:3px;" id="subsSalarySummary">Не налаштовано</div>
+          </div>
+          <button type="button" class="btn-mini btn-mini-indigo" id="subsOpenSalaryBtn">Налаштувати</button>
         </div>
-        <button type="button" class="btn-mini btn-mini-indigo" id="subsOpenSalaryBtn">Налаштувати</button>
+        <div class="payout-actions-row" id="subsPayoutActionsRow" style="display:none;margin-top:10px;"></div>
       </div>
 
       <button type="button" class="btn btn-primary" id="openAddSubBtn" style="margin-bottom:14px;">
         <i data-lucide="plus" style="width:17px;height:17px;"></i>
-        Додати підписку або комуналку
+        Додати підписку, кредит або оплату частинами
       </button>
 
       <div class="bento-stack" id="subsList"></div>
@@ -1652,8 +1884,8 @@
       <div class="card" style="margin-bottom:12px;background:linear-gradient(145deg, rgba(99,102,241,0.16), rgba(21,26,35,0.9));border-color:rgba(99,102,241,0.3);">
         <div style="font-size:12px;color:var(--text-muted);">Накопичено у банках</div>
         <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:4px;">
-          <div class="tabular" style="font-size:26px;font-weight:800;" id="goalsSavedTotal">0 ₴</div>
-          <div class="tabular" style="font-size:13px;color:var(--text-muted);" id="goalsTargetTotal">з 0 ₴</div>
+          <div class="tabular money-mask" style="font-size:26px;font-weight:800;" id="goalsSavedTotal">0 ₴</div>
+          <div class="tabular money-mask" style="font-size:13px;color:var(--text-muted);" id="goalsTargetTotal">з 0 ₴</div>
         </div>
       </div>
 
@@ -1691,12 +1923,12 @@
     </div>
   </nav>
 
-  <!-- QUICK INPUT BOTTOM SHEET -->
+  <!-- QUICK INPUT / EDIT TRANSACTION BOTTOM SHEET -->
   <div class="overlay" id="quickAddOverlay" aria-hidden="true">
     <div class="sheet" role="dialog" aria-modal="true" aria-label="Швидкий ввід операції">
       <div class="sheet-handle"></div>
       <div class="modal-header" style="margin-bottom:10px;">
-        <div class="modal-title">Нова операція</div>
+        <div class="modal-title" id="quickSheetTitle">Нова операція</div>
         <button type="button" class="icon-btn" data-close-overlay="quickAddOverlay" aria-label="Закрити">
           <i data-lucide="x" style="width:18px;height:18px;"></i>
         </button>
@@ -1705,12 +1937,23 @@
       <div class="segment">
         <button type="button" class="segment-btn active-exp" id="typeExpBtn">Витрата</button>
         <button type="button" class="segment-btn" id="typeIncBtn">Дохід</button>
+        <button type="button" class="segment-btn" id="typeTrfBtn">Переказ</button>
       </div>
 
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;" id="quickAccFromLabel">Рахунок</div>
       <div class="pill-row" id="quickAccRow">
         <button type="button" class="pill-opt active" data-acc="card">💳 Картка</button>
         <button type="button" class="pill-opt" data-acc="cash">💵 Готівка</button>
         <button type="button" class="pill-opt" data-acc="stash">🔐 Заначка</button>
+      </div>
+
+      <div id="quickToAccWrap" style="display:none;">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">На рахунок</div>
+        <div class="pill-row" id="quickToAccRow">
+          <button type="button" class="pill-opt" data-to-acc="card">💳 Картка</button>
+          <button type="button" class="pill-opt active" data-to-acc="cash">💵 Готівка</button>
+          <button type="button" class="pill-opt" data-to-acc="stash">🔐 Заначка</button>
+        </div>
       </div>
 
       <div class="amount-display">
@@ -1720,7 +1963,10 @@
 
       <div class="cat-grid" id="quickCatGrid"></div>
 
-      <input type="text" class="input" id="quickNoteInput" placeholder="Нотатка або тег (напр. #поїздка)" maxlength="60" style="padding:9px 12px;font-size:13px;" />
+      <div style="display:flex;gap:8px;margin-bottom:2px;">
+        <input type="text" class="input" id="quickNoteInput" placeholder="Нотатка або тег (напр. #поїздка)" maxlength="60" style="padding:9px 12px;font-size:13px;flex:1;" />
+        <input type="date" class="input" id="quickDateInput" style="padding:8px 8px;font-size:12px;width:132px;display:none;" />
+      </div>
 
       <div class="keypad" id="customKeypad">
         <button type="button" class="key-btn" data-key="1">1</button>
@@ -1761,32 +2007,57 @@
     </div>
   </div>
 
-  <!-- ADD SUBSCRIPTION MODAL -->
+  <!-- ADD / EDIT SUBSCRIPTION / CREDIT / INSTALLMENT MODAL -->
   <div class="overlay center" id="subModalOverlay" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <div class="modal-title">Новий регулярний платіж</div>
+        <div class="modal-title" id="subModalTitle">Новий регулярний платіж</div>
         <button type="button" class="icon-btn" data-close-overlay="subModalOverlay" aria-label="Закрити">
           <i data-lucide="x" style="width:18px;height:18px;"></i>
         </button>
       </div>
       <div class="field">
-        <label for="subNameInput">Назва (напр. Spotify, Інтернет, Комуналка)</label>
-        <input type="text" class="input" id="subNameInput" placeholder="YouTube Premium" maxlength="40" />
+        <label for="subKindSelect">Тип платежу</label>
+        <select class="select" id="subKindSelect">
+          <option value="subscription">💳 Підписка</option>
+          <option value="utilities">🏠 Комуналка</option>
+          <option value="installment">🧾 Оплата частинами</option>
+          <option value="deferred">📅 Розсрочка</option>
+          <option value="credit">🏦 Кредит</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="subNameInput">Назва (напр. Spotify, Монобанк ОЧ, Комуналка)</label>
+        <input type="text" class="input" id="subNameInput" placeholder="Оплата частинами: Ноутбук" maxlength="45" />
       </div>
       <div class="bento-row-2">
         <div class="field">
-          <label for="subAmountInput">Сума (₴)</label>
-          <input type="number" min="1" step="0.01" class="input tabular" id="subAmountInput" placeholder="250" />
+          <label for="subAmountInput">Щомісячний платіж (₴)</label>
+          <input type="number" min="1" step="0.01" class="input tabular" id="subAmountInput" placeholder="1500" />
         </div>
         <div class="field">
           <label for="subDayInput">Число місяця (1–31)</label>
           <input type="number" min="1" max="31" class="input tabular" id="subDayInput" placeholder="15" />
         </div>
       </div>
+
+      <!-- Optional payment progress for Installment / Deferred / Credit -->
+      <div id="subInstallmentFields" style="display:none;">
+        <div class="bento-row-2">
+          <div class="field">
+            <label for="subPaidCountInput">Вже сплачено платежів</label>
+            <input type="number" min="0" max="360" class="input tabular" id="subPaidCountInput" placeholder="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="subTotalCountInput">Всього платежів (до кінця)</label>
+            <input type="number" min="1" max="360" class="input tabular" id="subTotalCountInput" placeholder="12" />
+          </div>
+        </div>
+      </div>
+
       <div class="bento-row-2">
         <div class="field">
-          <label for="subCatSelect">Категорія</label>
+          <label for="subCatSelect">Категорія витрат</label>
           <select class="select" id="subCatSelect">
             <option value="subscriptions">💳 Підписки</option>
             <option value="utilities">🏠 Комуналка</option>
@@ -1881,41 +2152,92 @@
     </div>
   </div>
 
-  <!-- EXPECTED SALARY MODAL -->
+  <!-- EXPECTED INCOME (ADVANCE + SALARY) SETTINGS MODAL -->
   <div class="overlay center" id="salaryModalOverlay" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <div class="modal-title">💼 Очікувана ЗП / Дохід</div>
+        <div class="modal-title">💼 Очікувані виплати</div>
         <button type="button" class="icon-btn" data-close-overlay="salaryModalOverlay" aria-label="Закрити">
           <i data-lucide="x" style="width:18px;height:18px;"></i>
         </button>
       </div>
-      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-        Вкажіть стабільний дохід і вікно дат (наприклад, 24–29 число), щоб майбутні підписки не заганяли денний ліміт у мінус до зарплати.
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+        Налаштуйте два вікна надходжень — Аванс та ЗП. Після зарахування просто натискайте кнопку «Отримав аванс» або «Отримав ЗП» на головному екрані.
       </p>
-      <label class="check-row" for="salaryEnabledInput">
-        <span>Враховувати очікувану ЗП</span>
-        <input type="checkbox" id="salaryEnabledInput" />
-      </label>
+
+      <!-- Window 1: Advance -->
+      <div class="payout-box">
+        <label class="check-row" for="advEnabledInput" style="margin-bottom:10px;">
+          <span>⚡ Аванс</span>
+          <input type="checkbox" id="advEnabledInput" />
+        </label>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="advAmountInput">Очікувана сума авансу (₴)</label>
+          <input type="number" min="0" step="100" class="input tabular" id="advAmountInput" placeholder="12000" />
+        </div>
+        <div class="bento-row-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="advDayFromInput">З числа</label>
+            <input type="number" min="1" max="31" class="input tabular" id="advDayFromInput" placeholder="10" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="advDayToInput">По число</label>
+            <input type="number" min="1" max="31" class="input tabular" id="advDayToInput" placeholder="15" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Window 2: Salary -->
+      <div class="payout-box">
+        <label class="check-row" for="salEnabledInput" style="margin-bottom:10px;">
+          <span>💼 Основна ЗП</span>
+          <input type="checkbox" id="salEnabledInput" />
+        </label>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="salAmountInput">Очікувана сума ЗП (₴)</label>
+          <input type="number" min="0" step="100" class="input tabular" id="salAmountInput" placeholder="25000" />
+        </div>
+        <div class="bento-row-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="salDayFromInput">З числа</label>
+            <input type="number" min="1" max="31" class="input tabular" id="salDayFromInput" placeholder="24" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="salDayToInput">По число</label>
+            <input type="number" min="1" max="31" class="input tabular" id="salDayToInput" placeholder="29" />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="saveSalaryBtn">Зберегти налаштування</button>
+    </div>
+  </div>
+
+  <!-- CONFIRM PAYOUT RECEIVED MODAL ("Отримав аванс" / "Отримав ЗП") -->
+  <div class="overlay center" id="receivePayoutOverlay" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="receivePayoutTitle">Зарахувати виплату</div>
+        <button type="button" class="icon-btn" data-close-overlay="receivePayoutOverlay" aria-label="Закрити">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+        Перевірте фактичну суму, яка зайшла. Вона автоматично додасться як дохід на вибраний рахунок і оновить денний ліміт.
+      </p>
       <div class="field">
-        <label for="salaryAmountInput">Очікувана сума (₴)</label>
-        <input type="number" min="0" step="100" class="input tabular" id="salaryAmountInput" placeholder="30000" />
+        <label for="receivePayoutAmountInput">Фактична сума (₴)</label>
+        <input type="number" min="1" step="0.01" class="input tabular" id="receivePayoutAmountInput" />
       </div>
-      <div class="bento-row-2">
-        <div class="field">
-          <label for="salaryDayFromInput">Очікую з числа</label>
-          <input type="number" min="1" max="31" class="input tabular" id="salaryDayFromInput" placeholder="24" />
-        </div>
-        <div class="field">
-          <label for="salaryDayToInput">По число</label>
-          <input type="number" min="1" max="31" class="input tabular" id="salaryDayToInput" placeholder="29" />
-        </div>
+      <div class="field">
+        <label for="receivePayoutAccSelect">Зарахувати на рахунок</label>
+        <select class="select" id="receivePayoutAccSelect">
+          <option value="card">💳 Картка</option>
+          <option value="cash">💵 Готівка</option>
+          <option value="stash">🔐 Заначка</option>
+        </select>
       </div>
-      <label class="check-row" for="salaryReceivedInput">
-        <span>ЗП цього місяця вже отримано</span>
-        <input type="checkbox" id="salaryReceivedInput" />
-      </label>
-      <button type="button" class="btn btn-primary" id="saveSalaryBtn">Зберегти налаштування ЗП</button>
+      <button type="button" class="btn btn-emerald" id="confirmReceivePayoutBtn">Зарахувати на баланс</button>
     </div>
   </div>
 
@@ -2127,6 +2449,14 @@
         { id: 'stash', name: 'Заначка', emoji: '🔐' }
       ];
 
+      const SUB_KINDS = {
+        subscription: { label: 'Підписка', emoji: '💳', hasTerm: false },
+        utilities: { label: 'Комуналка', emoji: '🏠', hasTerm: false },
+        installment: { label: 'Оплата частинами', emoji: '🧾', hasTerm: true },
+        deferred: { label: 'Розсрочка', emoji: '📅', hasTerm: true },
+        credit: { label: 'Кредит', emoji: '🏦', hasTerm: true }
+      };
+
       const EXPENSE_CATEGORIES = [
         { id: 'groceries', name: 'Продукти', emoji: '🛒', color: '#10B981' },
         { id: 'cafe', name: 'Кафе/Кава', emoji: '☕', color: '#F59E0B' },
@@ -2162,6 +2492,13 @@
       // ==============================
       // 4. APPLICATION STATE
       // ==============================
+      function createDefaultExpectedIncomes() {
+        return {
+          advance: { enabled: false, amount: 0, dayFrom: 10, dayTo: 15, receivedMonths: {} },
+          salary: { enabled: false, amount: 0, dayFrom: 24, dayTo: 29, receivedMonths: {} }
+        };
+      }
+
       function createDefaultMeta() {
         return {
           accounts: { card: 0, cash: 0, stash: 0 },
@@ -2169,14 +2506,9 @@
           paidSubs: {}, // { 'YYYY_MM': { subId: txId } }
           goals: [],
           limits: {}, // { catId: amount }
-          expectedIncome: {
-            enabled: false,
-            amount: 0,
-            dayFrom: 24,
-            dayTo: 29,
-            receivedMonths: {} // { 'YYYY_MM': true/false }
-          },
+          expectedIncomes: createDefaultExpectedIncomes(),
           safeSpendMode: 'with_salary', // 'with_salary' | 'until_payday'
+          privacyMode: false,
           isDemo: false
         };
       }
@@ -2186,13 +2518,18 @@
         txByMonth: {}, // { 'YYYY_MM': [tx, ...] }
         activeTab: 'home',
         analyticsMonth: getMonthKey(new Date()),
-        quickType: 'expense',
+        searchQuery: '',
+        quickType: 'expense', // 'expense' | 'income' | 'transfer'
         quickAcc: 'card',
+        quickToAcc: 'cash',
         quickCat: 'groceries',
         quickAmountStr: '0',
+        editingTx: null, // { id, monthKey }
+        editingSubId: null,
         editingAccId: null,
         selectedGoalEmoji: GOAL_EMOJIS[0],
         topUpGoalId: null,
+        receivingPayoutKey: null, // 'advance' | 'salary'
         pendingConfirmAction: null
       };
 
@@ -2237,6 +2574,9 @@
       }
 
       function getCategoryById(id, type) {
+        if (type === 'transfer') {
+          return { id: 'transfer', name: 'Переказ', emoji: '🔄', color: '#6366F1' };
+        }
         const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
         return list.find((c) => c.id === id) ||
           EXPENSE_CATEGORIES.find((c) => c.id === id) ||
@@ -2247,6 +2587,10 @@
       function getAccountName(id) {
         const a = ACCOUNTS.find((x) => x.id === id);
         return a ? a.name : 'Картка';
+      }
+
+      function getSubKind(kind) {
+        return SUB_KINDS[kind] || SUB_KINDS.subscription;
       }
 
       function uid() {
@@ -2263,7 +2607,10 @@
 
       function formatNoteWithTags(note) {
         if (!note) return '';
-        return escapeHtml(note).replace(/(#[\p{L}\p{N}_-]+)/gu, '<span class="tx-tag">$1</span>');
+        return escapeHtml(note).replace(
+          /(#[\p{L}\p{N}_-]+)/gu,
+          '<span class="tx-tag" data-filter-tag="$1">$1</span>'
+        );
       }
 
       function getAllTransactions() {
@@ -2285,8 +2632,15 @@
         for (const tx of allTx) {
           const acc = balances[tx.account] !== undefined ? tx.account : 'card';
           const amt = Number(tx.amount) || 0;
-          if (tx.type === 'income') balances[acc] += amt;
-          else balances[acc] -= amt;
+          if (tx.type === 'income') {
+            balances[acc] += amt;
+          } else if (tx.type === 'transfer') {
+            const toAcc = balances[tx.toAccount] !== undefined ? tx.toAccount : 'cash';
+            balances[acc] -= amt;
+            balances[toAcc] += amt;
+          } else {
+            balances[acc] -= amt;
+          }
         }
         return balances;
       }
@@ -2304,7 +2658,17 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.remove('show'), 2500);
+        showToast._timer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function applyPrivacyUI() {
+        const isPriv = Boolean(state.meta.privacyMode);
+        document.body.classList.toggle('privacy-mode', isPriv);
+        const btn = document.getElementById('togglePrivacyBtn');
+        if (btn) {
+          btn.classList.toggle('active-toggle', isPriv);
+          btn.innerHTML = `<i data-lucide="${isPriv ? 'eye-off' : 'eye'}" style="width:18px;height:18px;"></i>`;
+        }
       }
 
       // ==============================
@@ -2318,7 +2682,6 @@
         const list = state.txByMonth[monthKey] || [];
         const baseKey = `wallet_tx_${monthKey}`;
         const raw = JSON.stringify(list);
-        // Telegram CloudStorage limit is 4096 chars per key; split into chunks if needed
         if (raw.length <= 3900) {
           await StorageAdapter.setItem(baseKey, raw);
           await StorageAdapter.removeItem(`${baseKey}_p2`);
@@ -2340,12 +2703,24 @@
             state.meta.limits = parsed.limits || {};
             state.meta.subscriptions = Array.isArray(parsed.subscriptions) ? parsed.subscriptions : [];
             state.meta.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
-            state.meta.expectedIncome = Object.assign(
-              { enabled: false, amount: 0, dayFrom: 24, dayTo: 29, receivedMonths: {} },
-              parsed.expectedIncome || {}
-            );
-            state.meta.expectedIncome.receivedMonths = state.meta.expectedIncome.receivedMonths || {};
+
+            // Migrate legacy single expectedIncome if present
+            const defaults = createDefaultExpectedIncomes();
+            if (parsed.expectedIncomes) {
+              state.meta.expectedIncomes = {
+                advance: Object.assign(defaults.advance, parsed.expectedIncomes.advance || {}),
+                salary: Object.assign(defaults.salary, parsed.expectedIncomes.salary || {})
+              };
+            } else if (parsed.expectedIncome) {
+              state.meta.expectedIncomes = defaults;
+              state.meta.expectedIncomes.salary = Object.assign(defaults.salary, parsed.expectedIncome);
+            } else {
+              state.meta.expectedIncomes = defaults;
+            }
+            state.meta.expectedIncomes.advance.receivedMonths = state.meta.expectedIncomes.advance.receivedMonths || {};
+            state.meta.expectedIncomes.salary.receivedMonths = state.meta.expectedIncomes.salary.receivedMonths || {};
             state.meta.safeSpendMode = parsed.safeSpendMode || 'with_salary';
+            state.meta.privacyMode = Boolean(parsed.privacyMode);
           } catch (e) {
             state.meta = createDefaultMeta();
           }
@@ -2369,7 +2744,6 @@
           }
         }
 
-        // Deduplicate by id per month
         Object.keys(loadedMonths).forEach((mk) => {
           const map = new Map();
           loadedMonths[mk].forEach((tx) => map.set(tx.id, tx));
@@ -2392,7 +2766,9 @@
         }
         state.meta = createDefaultMeta();
         state.txByMonth = {};
+        state.searchQuery = '';
         state.analyticsMonth = getMonthKey(new Date());
+        document.getElementById('txSearchInput').value = '';
         await saveMeta();
         renderAll();
         haptic('warning');
@@ -2410,31 +2786,29 @@
         const today = now.getDate();
         const mk = getMonthKey(now);
 
-        const dayClamp = (d) => Math.max(1, Math.min(d, today));
         const isoAt = (dayOffset, hour = 12, min = 30) => {
           const d = new Date(y, m, Math.max(1, today - dayOffset), hour, min);
           return d.toISOString();
         };
 
         state.meta = {
-          accounts: { card: 24500, cash: 4200, stash: 18500 },
+          accounts: { card: 8400, cash: 2600, stash: 16500 },
           subscriptions: [
-            { id: 'sub_1', name: 'YouTube Premium', amount: 149, day: Math.min(28, today + 1), category: 'subscriptions', account: 'card' },
-            { id: 'sub_2', name: 'Інтернет + Мобільний', amount: 450, day: Math.min(28, today + 2), category: 'utilities', account: 'card' },
-            { id: 'sub_3', name: 'Комунальні послуги', amount: 2650, day: Math.min(28, Math.max(1, today - 2)), category: 'utilities', account: 'card' },
-            { id: 'sub_4', name: 'Spotify Duo', amount: 220, day: 25, category: 'subscriptions', account: 'card' },
-            { id: 'sub_5', name: 'Спортзал', amount: 1200, day: 5, category: 'health', account: 'card' }
+            { id: 'sub_1', kind: 'subscription', name: 'YouTube Premium', amount: 149, day: Math.min(28, today + 1), category: 'subscriptions', account: 'card' },
+            { id: 'sub_2', kind: 'utilities', name: 'Інтернет + Мобільний', amount: 450, day: Math.min(28, today + 2), category: 'utilities', account: 'card' },
+            { id: 'sub_3', kind: 'installment', name: 'Ноутбук (Оплата частинами)', amount: 3200, day: 26, category: 'other_exp', account: 'card', paidCount: 4, totalCount: 10 },
+            { id: 'sub_4', kind: 'deferred', name: 'Смартфон (Розсрочка)', amount: 1850, day: 28, category: 'other_exp', account: 'card', paidCount: 2, totalCount: 6 },
+            { id: 'sub_5', kind: 'credit', name: 'Автокредит', amount: 4500, day: 27, category: 'other_exp', account: 'card', paidCount: 11, totalCount: 24 },
+            { id: 'sub_6', kind: 'utilities', name: 'Комунальні послуги', amount: 2650, day: Math.max(1, today - 2), category: 'utilities', account: 'card' }
           ],
           paidSubs: {
             [mk]: {
-              sub_3: 'demo_tx_sub3',
-              sub_5: 'demo_tx_sub5'
+              sub_6: 'demo_tx_sub6'
             }
           },
           goals: [
-            { id: 'goal_1', name: 'Ноутбук для роботи', target: 48000, saved: 31200, emoji: '💻' },
-            { id: 'goal_2', name: 'Відпустка в Карпатах', target: 18000, saved: 12600, emoji: '✈️' },
-            { id: 'goal_3', name: 'Фінансова подушка', target: 60000, saved: 24000, emoji: '🛡️' }
+            { id: 'goal_1', name: 'Відпустка в Карпатах', target: 18000, saved: 12600, emoji: '✈️' },
+            { id: 'goal_2', name: 'Фінансова подушка', target: 60000, saved: 24000, emoji: '🛡️' }
           ],
           limits: {
             groceries: 7500,
@@ -2442,32 +2816,28 @@
             transport: 2000,
             entertainment: 2500
           },
-          expectedIncome: {
-            enabled: true,
-            amount: 34000,
-            dayFrom: 24,
-            dayTo: 29,
-            receivedMonths: {}
+          expectedIncomes: {
+            advance: { enabled: true, amount: 14000, dayFrom: 10, dayTo: 15, receivedMonths: { [mk]: 'demo_1' } },
+            salary: { enabled: true, amount: 26000, dayFrom: 24, dayTo: 29, receivedMonths: {} }
           },
           safeSpendMode: 'with_salary',
+          privacyMode: false,
           isDemo: true
         };
 
         state.txByMonth[mk] = [
-          { id: 'demo_1', type: 'income', amount: 34000, category: 'salary', account: 'card', note: 'Зарплата за місяць #основне', date: isoAt(Math.min(today - 1, 8), 10, 15) },
-          { id: 'demo_2', type: 'income', amount: 5200, category: 'side', account: 'card', note: 'Фриланс проєкт #дизайн', date: isoAt(Math.min(today - 1, 4), 16, 40) },
-          { id: 'demo_tx_sub5', type: 'expense', amount: 1200, category: 'health', account: 'card', note: 'Оплата: Спортзал #підписка', date: isoAt(Math.min(today - 1, 6), 9, 0) },
-          { id: 'demo_tx_sub3', type: 'expense', amount: 2650, category: 'utilities', account: 'card', note: 'Оплата: Комунальні послуги', date: isoAt(Math.min(today - 1, 2), 11, 20) },
+          { id: 'demo_1', type: 'income', amount: 14000, category: 'salary', account: 'card', note: 'Аванс за місяць #аванс', date: isoAt(Math.min(today - 1, 4), 10, 15) },
+          { id: 'demo_2', type: 'transfer', amount: 1500, account: 'card', toAccount: 'stash', note: 'Відклав у заначку #резерв', date: isoAt(Math.min(today - 1, 3), 11, 0) },
+          { id: 'demo_tx_sub6', type: 'expense', amount: 2650, category: 'utilities', account: 'card', note: 'Оплата: Комунальні послуги #регулярне', date: isoAt(Math.min(today - 1, 2), 11, 20) },
           { id: 'demo_3', type: 'expense', amount: 1840, category: 'groceries', account: 'card', note: 'Сільпо на тиждень #дім', date: isoAt(3, 18, 10) },
-          { id: 'demo_4', type: 'expense', amount: 145, category: 'cafe', account: 'card', note: 'Капучино та круасан', date: isoAt(3, 9, 25) },
+          { id: 'demo_4', type: 'expense', amount: 145, category: 'cafe', account: 'card', note: 'Капучино та круасан #кава', date: isoAt(3, 9, 25) },
           { id: 'demo_5', type: 'expense', amount: 320, category: 'transport', account: 'card', note: 'Таксі додому #вечір', date: isoAt(2, 21, 5) },
-          { id: 'demo_6', type: 'expense', amount: 165, category: 'cafe', account: 'cash', note: 'Матча на прогулянці', date: isoAt(2, 14, 15) },
-          { id: 'demo_7', type: 'expense', amount: 2490, category: 'groceries', account: 'card', note: 'Продукти та овочі', date: isoAt(1, 17, 45) },
-          { id: 'demo_8', type: 'expense', amount: 190, category: 'cafe', account: 'card', note: 'Лате + десерт з другом', date: isoAt(1, 13, 20) },
-          { id: 'demo_9', type: 'expense', amount: 1650, category: 'clothes', account: 'card', note: 'Худі на зиму #шопінг', date: isoAt(1, 15, 0) },
-          { id: 'demo_10', type: 'expense', amount: 210, category: 'cafe', account: 'card', note: 'Ранкова кава і сендвіч', date: isoAt(0, 9, 40) },
-          { id: 'demo_11', type: 'expense', amount: 540, category: 'groceries', account: 'cash', note: 'Фрукти та сир на ринку', date: isoAt(0, 12, 10) },
-          { id: 'demo_12', type: 'expense', amount: 890, category: 'entertainment', account: 'card', note: 'Кіно та попкорн #вихідні', date: isoAt(0, 18, 30) }
+          { id: 'demo_6', type: 'expense', amount: 165, category: 'cafe', account: 'cash', note: 'Матча на прогулянці #кава', date: isoAt(2, 14, 15) },
+          { id: 'demo_7', type: 'expense', amount: 2190, category: 'groceries', account: 'card', note: 'Продукти та овочі #дім', date: isoAt(1, 17, 45) },
+          { id: 'demo_8', type: 'expense', amount: 190, category: 'cafe', account: 'card', note: 'Лате + десерт з другом #кава', date: isoAt(1, 13, 20) },
+          { id: 'demo_9', type: 'expense', amount: 210, category: 'cafe', account: 'card', note: 'Ранкова кава і сендвіч #кава', date: isoAt(0, 9, 40) },
+          { id: 'demo_10', type: 'expense', amount: 540, category: 'groceries', account: 'cash', note: 'Фрукти та сир на ринку #дім', date: isoAt(0, 12, 10) },
+          { id: 'demo_11', type: 'expense', amount: 890, category: 'entertainment', account: 'card', note: 'Кіно та попкорн #вихідні', date: isoAt(0, 18, 30) }
         ];
 
         await saveMeta();
@@ -2479,24 +2849,43 @@
       }
 
       // ==============================
-      // 8. RENDERING: DASHBOARD
+      // 8. CASH-FLOW ENGINE (ADVANCE + SALARY)
       // ==============================
       function getUnpaidSubsForMonth(monthKey) {
         const paidMap = state.meta.paidSubs[monthKey] || {};
-        return state.meta.subscriptions.filter((s) => !paidMap[s.id]);
+        return state.meta.subscriptions.filter((s) => {
+          if (paidMap[s.id]) return false;
+          // If installment/credit is already completely paid off, exclude from unpaid obligations
+          const kind = getSubKind(s.kind);
+          if (kind.hasTerm && Number(s.totalCount) > 0 && Number(s.paidCount) >= Number(s.totalCount)) {
+            return false;
+          }
+          return true;
+        });
       }
 
-      function isExpectedSalaryReceived(monthKey) {
-        const ei = state.meta.expectedIncome || {};
-        if (!ei.enabled || !(Number(ei.amount) > 0)) return false;
-        const manual = ei.receivedMonths ? ei.receivedMonths[monthKey] : undefined;
-        if (typeof manual === 'boolean') return manual;
-        // Auto-detect if user already logged a salary income >= 50% of expected salary this month
-        const monthTx = state.txByMonth[monthKey] || [];
-        const loggedSalary = monthTx
-          .filter((t) => t.type === 'income' && t.category === 'salary')
-          .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        return loggedSalary >= Number(ei.amount) * 0.5;
+      function getPayoutList(monthKey) {
+        const ei = state.meta.expectedIncomes || createDefaultExpectedIncomes();
+        const defs = [
+          { key: 'advance', label: 'Аванс', genitive: 'авансу', btnLabel: 'Отримав аванс', emoji: '⚡' },
+          { key: 'salary', label: 'ЗП', genitive: 'ЗП', btnLabel: 'Отримав ЗП', emoji: '💼' }
+        ];
+        return defs.map((d) => {
+          const cfg = ei[d.key] || { enabled: false, amount: 0, dayFrom: 10, dayTo: 15, receivedMonths: {} };
+          const enabled = Boolean(cfg.enabled && Number(cfg.amount) > 0);
+          const received = Boolean(cfg.receivedMonths && cfg.receivedMonths[monthKey]);
+          const dayFrom = Math.min(31, Math.max(1, Number(cfg.dayFrom) || 10));
+          const dayTo = Math.min(31, Math.max(dayFrom, Number(cfg.dayTo) || dayFrom));
+          return {
+            ...d,
+            enabled,
+            amount: enabled ? Number(cfg.amount) : 0,
+            dayFrom,
+            dayTo,
+            received,
+            pending: enabled && !received
+          };
+        });
       }
 
       function computeCashFlow(now) {
@@ -2511,51 +2900,50 @@
         const unpaidSubs = getUnpaidSubsForMonth(mk);
         const unpaidTotal = unpaidSubs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-        const ei = state.meta.expectedIncome || { enabled: false, amount: 0, dayFrom: 24, dayTo: 29 };
-        const salaryEnabled = Boolean(ei.enabled && Number(ei.amount) > 0);
-        const salaryAmount = salaryEnabled ? Number(ei.amount) : 0;
-        const dayFrom = Math.min(31, Math.max(1, Number(ei.dayFrom) || 24));
-        const dayTo = Math.min(31, Math.max(dayFrom, Number(ei.dayTo) || 29));
-        const salaryReceived = isExpectedSalaryReceived(mk);
-        const salaryPending = salaryEnabled && !salaryReceived;
+        const payouts = getPayoutList(mk);
+        const enabledPayouts = payouts.filter((p) => p.enabled);
+        const pendingPayouts = payouts.filter((p) => p.pending).sort((a, b) => a.dayFrom - b.dayFrom);
+        const pendingSum = pendingPayouts.reduce((s, p) => s + p.amount, 0);
 
-        // Bills due BEFORE payday vs ON/AFTER payday
-        const unpaidBeforePayday = salaryPending
-          ? unpaidSubs.filter((s) => s.day < dayFrom).reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
+        // Nearest upcoming pending payout
+        const nextPayout = pendingPayouts[0] || null;
+        const daysUntilNextPayout = nextPayout
+          ? (today < nextPayout.dayFrom ? Math.max(1, nextPayout.dayFrom - today) : 1)
+          : daysLeftInMonth;
+
+        // Bills due BEFORE nearest pending payout vs AFTER
+        const unpaidBeforeNext = nextPayout
+          ? unpaidSubs.filter((s) => s.day < nextPayout.dayFrom).reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
           : unpaidTotal;
-        const unpaidAfterPayday = Math.max(0, unpaidTotal - unpaidBeforePayday);
+        const unpaidAfterNext = Math.max(0, unpaidTotal - unpaidBeforeNext);
 
-        // Days until payday window opens (at least 1 day)
-        const daysUntilPayday = today < dayFrom ? Math.max(1, dayFrom - today) : 1;
+        // Mode 1: Full month with all pending expected payouts
+        const poolWithPayouts = totalBalance + pendingSum - unpaidTotal;
+        const dailyWithPayouts = poolWithPayouts / daysLeftInMonth;
 
-        // Mode 1: With expected salary (full month pool)
-        const poolWithSalary = totalBalance + (salaryPending ? salaryAmount : 0) - unpaidTotal;
-        const dailyWithSalary = poolWithSalary / daysLeftInMonth;
+        // Mode 2: Cash on hand until nearest pending payout
+        const poolUntilNext = totalBalance - unpaidBeforeNext;
+        const dailyUntilNext = poolUntilNext / daysUntilNextPayout;
 
-        // Mode 2: Until payday (only current cash & bills due before payday)
-        const poolUntilPayday = totalBalance - unpaidBeforePayday;
-        const dailyUntilPayday = poolUntilPayday / daysUntilPayday;
-
-        const mode = salaryPending ? (state.meta.safeSpendMode || 'with_salary') : 'with_salary';
-        const activePool = mode === 'until_payday' ? poolUntilPayday : poolWithSalary;
-        const activeDailyRaw = mode === 'until_payday' ? dailyUntilPayday : dailyWithSalary;
-        const activeDays = mode === 'until_payday' ? daysUntilPayday : daysLeftInMonth;
+        const mode = pendingPayouts.length > 0 ? (state.meta.safeSpendMode || 'with_salary') : 'with_salary';
+        const activePool = mode === 'until_payday' ? poolUntilNext : poolWithPayouts;
+        const activeDailyRaw = mode === 'until_payday' ? dailyUntilNext : dailyWithPayouts;
+        const activeDays = mode === 'until_payday' ? daysUntilNextPayout : daysLeftInMonth;
 
         return {
           totalBalance,
           balances,
           unpaidSubs,
           unpaidTotal,
-          unpaidBeforePayday,
-          unpaidAfterPayday,
+          unpaidBeforeNext,
+          unpaidAfterNext,
           daysLeftInMonth,
-          daysUntilPayday,
-          salaryEnabled,
-          salaryAmount,
-          dayFrom,
-          dayTo,
-          salaryReceived,
-          salaryPending,
+          payouts,
+          enabledPayouts,
+          pendingPayouts,
+          pendingSum,
+          nextPayout,
+          daysUntilNextPayout,
           mode,
           activePool,
           activeDailyRaw,
@@ -2565,15 +2953,45 @@
         };
       }
 
+      function renderPayoutButtons(containerId, payouts) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const enabled = payouts.filter((p) => p.enabled);
+        if (enabled.length === 0) {
+          el.style.display = 'none';
+          el.innerHTML = '';
+          return;
+        }
+        el.style.display = 'flex';
+        el.innerHTML = enabled.map((p) => {
+          if (p.received) {
+            return `
+              <button type="button" class="payout-btn received" data-undo-payout="${p.key}" title="Натисніть, щоб скасувати">
+                ✓ ${p.label} отримано
+              </button>
+            `;
+          }
+          return `
+            <button type="button" class="payout-btn" data-receive-payout="${p.key}">
+              ${p.emoji} ${p.btnLabel}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // ==============================
+      // 9. RENDERING: DASHBOARD
+      // ==============================
       function renderDashboard() {
         const now = new Date();
         const curMonthKey = getMonthKey(now);
-        const balances = computeAccountBalances();
-        const totalBalance = balances.card + balances.cash + balances.stash;
+        const cf = computeCashFlow(now);
+        const { balances, totalBalance, unpaidSubs } = cf;
+
+        applyPrivacyUI();
 
         // Demo pill bar
-        const demoBar = document.getElementById('demoPillBar');
-        demoBar.classList.toggle('visible', Boolean(state.meta.isDemo));
+        document.getElementById('demoPillBar').classList.toggle('visible', Boolean(state.meta.isDemo));
 
         // Empty state card
         document.getElementById('emptyOnboarding').style.display = isDatabaseEmpty() ? 'block' : 'none';
@@ -2581,12 +2999,12 @@
         // Total balance
         document.getElementById('totalBalanceVal').textContent = formatMoney(totalBalance);
 
-        // Current month income/expense pills
+        // Current month income/expense pills (ignore transfers!)
         const curTx = state.txByMonth[curMonthKey] || [];
         let mInc = 0, mExp = 0;
         for (const tx of curTx) {
           if (tx.type === 'income') mInc += Number(tx.amount) || 0;
-          else mExp += Number(tx.amount) || 0;
+          else if (tx.type === 'expense') mExp += Number(tx.amount) || 0;
         }
         document.getElementById('monthIncPill').textContent = `+${formatMoney(mInc)} цього місяця`;
         document.getElementById('monthExpPill').textContent = `-${formatMoney(mExp)} цього місяця`;
@@ -2599,30 +3017,31 @@
               <span>${acc.emoji} ${acc.name}</span>
               <span style="opacity:0.55;">✎</span>
             </div>
-            <div class="acc-chip-val tabular">${formatMoney(balances[acc.id])}</div>
+            <div class="acc-chip-val tabular money-mask">${formatMoney(balances[acc.id])}</div>
           </button>
         `).join('');
 
-        // Smart Cash-Flow Safe-to-Spend calculation
-        const cf = computeCashFlow(now);
-        const unpaidSubs = cf.unpaidSubs;
-
+        // Safe-to-spend card
         const salaryPill = document.getElementById('openSalaryModalBtn');
-        if (cf.salaryEnabled) {
-          salaryPill.classList.toggle('received', cf.salaryReceived);
-          salaryPill.textContent = cf.salaryReceived
-            ? `✓ ЗП отримано`
-            : `💼 ЗП ${cf.dayFrom}–${cf.dayTo}: +${formatMoney(cf.salaryAmount)}`;
+        if (cf.enabledPayouts.length > 0) {
+          salaryPill.textContent = cf.nextPayout
+            ? `${cf.nextPayout.emoji} ${cf.nextPayout.label} ${cf.nextPayout.dayFrom}–${cf.nextPayout.dayTo} ✎`
+            : '✓ Виплати налаштовані ✎';
         } else {
-          salaryPill.classList.remove('received');
-          salaryPill.textContent = '+ Очікувана ЗП';
+          salaryPill.textContent = '+ Аванс / ЗП';
         }
 
         const modeSwitch = document.getElementById('safeModeSwitch');
-        modeSwitch.style.display = cf.salaryPending ? 'inline-grid' : 'none';
+        modeSwitch.style.display = cf.pendingPayouts.length > 0 ? 'inline-grid' : 'none';
+        if (cf.nextPayout) {
+          document.getElementById('untilPaydayModeBtn').textContent = `До ${cf.nextPayout.genitive} (по факту)`;
+        }
         modeSwitch.querySelectorAll('[data-safe-mode]').forEach((b) => {
           b.classList.toggle('active', b.getAttribute('data-safe-mode') === cf.mode);
         });
+
+        // Action buttons: "Отримав аванс" / "Отримав ЗП"
+        renderPayoutButtons('payoutActionsRow', cf.payouts);
 
         const safeCard = document.getElementById('safeSpendCard');
         safeCard.classList.toggle('warning', cf.deficit > 0);
@@ -2630,32 +3049,32 @@
 
         const deficitWrap = document.getElementById('safeDeficitWrap');
         if (cf.deficit > 0) {
-          const hint = !cf.salaryEnabled
-            ? `Не вистачає ${formatMoney(cf.deficit)} — додайте ЗП або оновіть баланс`
-            : `Дефіцит бюджету: -${formatMoney(cf.deficit)}`;
-          deficitWrap.innerHTML = `<div class="deficit-pill tabular">⚠️ ${hint}</div>`;
+          const hint = cf.enabledPayouts.length === 0
+            ? `Не вистачає ${formatMoney(cf.deficit)} — додайте Аванс/ЗП або оновіть баланс`
+            : `Дефіцит: -${formatMoney(cf.deficit)}`;
+          deficitWrap.innerHTML = `<div class="deficit-pill tabular money-mask">⚠️ ${hint}</div>`;
         } else {
           deficitWrap.innerHTML = '';
         }
 
-        document.getElementById('safeDaysLeft').textContent = cf.mode === 'until_payday'
-          ? `До ЗП (${cf.dayFrom}-го): ${cf.activeDays} дн.`
+        document.getElementById('safeDaysLeft').textContent = cf.mode === 'until_payday' && cf.nextPayout
+          ? `До ${cf.nextPayout.genitive} (${cf.nextPayout.dayFrom}-го): ${cf.activeDays} дн.`
           : `До кінця місяця: ${cf.activeDays} дн.`;
 
-        if (cf.salaryPending && cf.mode === 'until_payday') {
+        if (cf.pendingPayouts.length > 0 && cf.mode === 'until_payday' && cf.nextPayout) {
           document.getElementById('safeSpendMeta').innerHTML = `
-            <span>Оплати до ${cf.dayFrom}-го: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidBeforePayday)}</strong></span>
-            <span>Після ЗП: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidAfterPayday)}</strong></span>
+            <span>Оплати до ${cf.nextPayout.dayFrom}-го: <strong class="tabular money-mask" style="color:var(--text);">${formatMoney(cf.unpaidBeforeNext)}</strong></span>
+            <span>Після виплати: <strong class="tabular money-mask" style="color:var(--text);">${formatMoney(cf.unpaidAfterNext)}</strong></span>
           `;
-        } else if (cf.salaryPending) {
+        } else if (cf.pendingPayouts.length > 0) {
           document.getElementById('safeSpendMeta').innerHTML = `
-            <span>Неоплачені регулярні: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidTotal)}</strong></span>
-            <span>Прогноз з ЗП: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.activePool)}</strong></span>
+            <span>Очікується: <strong class="tabular money-mask" style="color:var(--emerald);">+${formatMoney(cf.pendingSum)}</strong></span>
+            <span>Регулярні: <strong class="tabular money-mask" style="color:var(--text);">${formatMoney(cf.unpaidTotal)}</strong></span>
           `;
         } else {
           document.getElementById('safeSpendMeta').innerHTML = `
-            <span>Неоплачені регулярні: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.unpaidTotal)}</strong></span>
-            <span>Вільно: <strong class="tabular" style="color:var(--text);">${formatMoney(cf.activePool)}</strong></span>
+            <span>Неоплачені регулярні: <strong class="tabular money-mask" style="color:var(--text);">${formatMoney(cf.unpaidTotal)}</strong></span>
+            <span>Вільно: <strong class="tabular money-mask" style="color:var(--text);">${formatMoney(cf.activePool)}</strong></span>
           `;
         }
 
@@ -2672,13 +3091,13 @@
           else if (diff === 1) timing = 'Через 1 день';
           else timing = `Через ${diff} дн. (${sub.day}-го числа)`;
 
-          const cat = getCategoryById(sub.category, 'expense');
+          const kind = getSubKind(sub.kind);
           return `
             <div class="alert-banner">
               <div class="alert-info">
-                <div class="alert-icon">${cat.emoji}</div>
+                <div class="alert-icon">${kind.emoji}</div>
                 <div style="min-width:0;">
-                  <div class="alert-title">${escapeHtml(sub.name)} • <span class="tabular">${formatMoney(sub.amount)}</span></div>
+                  <div class="alert-title">${escapeHtml(sub.name)} • <span class="tabular money-mask">${formatMoney(sub.amount)}</span></div>
                   <div class="alert-sub">${timing}</div>
                 </div>
               </div>
@@ -2687,13 +3106,43 @@
           `;
         }).join('');
 
-        // Recent Transactions Feed grouped by day
-        const allTx = getAllTransactions();
-        document.getElementById('txCountLabel').textContent = `${allTx.length} записів`;
-        const feed = document.getElementById('txFeed');
+        // Recent Transactions Feed with search / #tag filtering
+        renderTransactionFeed(now);
+      }
 
-        if (allTx.length === 0) {
-          feed.innerHTML = `<div class="card muted-empty">Операцій поки немає. Натисніть <strong>+</strong> у центрі панелі, щоб додати першу витрату або дохід.</div>`;
+      function renderTransactionFeed(now) {
+        const allTx = getAllTransactions();
+        const q = state.searchQuery.trim().toLowerCase();
+        const clearBtn = document.getElementById('clearSearchBtn');
+        clearBtn.classList.toggle('visible', q.length > 0);
+
+        const filtered = q
+          ? allTx.filter((tx) => {
+              const cat = getCategoryById(tx.category, tx.type);
+              const hay = `${tx.note || ''} ${cat.name} ${getAccountName(tx.account)} ${tx.toAccount ? getAccountName(tx.toAccount) : ''}`.toLowerCase();
+              return hay.includes(q);
+            })
+          : allTx;
+
+        document.getElementById('txCountLabel').textContent = `${filtered.length} записів`;
+
+        const summaryBar = document.getElementById('filterSummaryBar');
+        if (q) {
+          let net = 0;
+          for (const t of filtered) {
+            if (t.type === 'income') net += Number(t.amount) || 0;
+            else if (t.type === 'expense') net -= Number(t.amount) || 0;
+          }
+          summaryBar.classList.add('visible');
+          document.getElementById('filterSummaryText').innerHTML =
+            `Фільтр <strong>${escapeHtml(state.searchQuery.trim())}</strong> • ${filtered.length} оп. • <strong class="tabular money-mask">${formatMoney(net, true)}</strong>`;
+        } else {
+          summaryBar.classList.remove('visible');
+        }
+
+        const feed = document.getElementById('txFeed');
+        if (filtered.length === 0) {
+          feed.innerHTML = `<div class="card muted-empty">${q ? 'За вашим запитом операцій не знайдено.' : 'Операцій поки немає. Натисніть <strong>+</strong> у центрі панелі, щоб додати першу витрату, дохід або переказ.'}</div>`;
           return;
         }
 
@@ -2703,7 +3152,7 @@
         const yesterdayKey = toDayKey(yesterdayDate);
 
         const groups = new Map();
-        for (const tx of allTx.slice(0, 60)) {
+        for (const tx of filtered.slice(0, 80)) {
           const d = new Date(tx.date);
           const dk = toDayKey(d);
           if (!groups.has(dk)) groups.set(dk, { date: d, items: [] });
@@ -2719,23 +3168,31 @@
           html += `<div class="tx-day-label">${label}</div><div class="tx-group">`;
           for (const tx of grp.items) {
             const cat = getCategoryById(tx.category, tx.type);
-            const signClass = tx.type === 'income' ? 'inc' : 'exp';
-            const signedAmt = tx.type === 'income' ? `+${formatMoney(tx.amount)}` : `-${formatMoney(tx.amount)}`;
+            const signClass = tx.type === 'income' ? 'inc' : tx.type === 'transfer' ? 'trf' : 'exp';
+            const signedAmt = tx.type === 'income'
+              ? `+${formatMoney(tx.amount)}`
+              : tx.type === 'transfer'
+                ? formatMoney(tx.amount)
+                : `-${formatMoney(tx.amount)}`;
+            const accLabel = tx.type === 'transfer'
+              ? `${getAccountName(tx.account)} → ${getAccountName(tx.toAccount)}`
+              : getAccountName(tx.account);
             const monthKey = getMonthKey(new Date(tx.date));
+
             html += `
-              <div class="tx-item">
+              <div class="tx-item" data-edit-tx="${tx.id}" data-edit-month="${monthKey}">
                 <div class="tx-left">
                   <div class="tx-emoji">${cat.emoji}</div>
                   <div class="tx-info">
                     <div class="tx-cat">
                       <span>${escapeHtml(cat.name)}</span>
-                      <span class="tx-acc-badge">${getAccountName(tx.account)}</span>
+                      <span class="tx-acc-badge">${accLabel}</span>
                     </div>
                     ${tx.note ? `<div class="tx-note">${formatNoteWithTags(tx.note)}</div>` : ''}
                   </div>
                 </div>
                 <div class="tx-right">
-                  <div class="tx-amount tabular ${signClass}">${signedAmt}</div>
+                  <div class="tx-amount tabular money-mask ${signClass}">${signedAmt}</div>
                   <button type="button" class="tx-del" data-del-tx="${tx.id}" data-del-month="${monthKey}" title="Видалити операцію" aria-label="Видалити">
                     <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
                   </button>
@@ -2753,7 +3210,7 @@
       }
 
       // ==============================
-      // 9. RENDERING: ANALYTICS & SMART TIPS
+      // 10. RENDERING: ANALYTICS & SMART TIPS
       // ==============================
       function renderAnalytics() {
         const mk = state.analyticsMonth;
@@ -2769,7 +3226,6 @@
         document.getElementById('analyticsIncomeSummary').textContent = `Дохід: +${formatMoney(totalInc)}`;
         document.getElementById('chartCenterTotal').textContent = formatMoney(totalExp);
 
-        // Group expenses by category
         const byCat = {};
         for (const tx of expenses) {
           byCat[tx.category] = (byCat[tx.category] || 0) + (Number(tx.amount) || 0);
@@ -2779,7 +3235,6 @@
           .map(([id, amount]) => ({ cat: getCategoryById(id, 'expense'), amount }))
           .sort((a, b) => b.amount - a.amount);
 
-        // Chart.js Doughnut
         const canvas = document.getElementById('expenseChart');
         if (expenseChartInstance) {
           expenseChartInstance.destroy();
@@ -2829,7 +3284,6 @@
           });
         }
 
-        // Category breakdown list
         const listEl = document.getElementById('catBreakdownList');
         if (sortedCats.length === 0) {
           listEl.innerHTML = `<div class="muted-empty" style="padding:10px 0;">За цей місяць витрат ще немає.</div>`;
@@ -2843,7 +3297,7 @@
                   <span>${cat.emoji} ${escapeHtml(cat.name)}</span>
                 </div>
                 <div class="cat-row-right">
-                  <strong class="tabular">${formatMoney(amount)}</strong>
+                  <strong class="tabular money-mask">${formatMoney(amount)}</strong>
                   <span class="cat-pct tabular">${pct}%</span>
                 </div>
               </div>
@@ -2851,10 +3305,7 @@
           }).join('');
         }
 
-        // Smart Insights (JS Algorithmic Analysis)
         renderSmartInsights(mk, expenses, sortedCats, totalExp);
-
-        // Monthly Category Limits
         renderCategoryLimits(byCat);
       }
 
@@ -2875,7 +3326,6 @@
           return;
         }
 
-        // 1. Leader category
         const leader = sortedCats[0];
         const leaderPct = Math.round((leader.amount / totalExp) * 100);
         insights.push({
@@ -2885,7 +3335,6 @@
           text: `На «${leader.cat.name}» пішло ${leaderPct}% бюджету (${formatMoney(leader.amount)}). ${leaderPct >= 45 ? 'Спробуйте встановити місячний ліміт для цієї категорії.' : 'Структура витрат виглядає збалансованою.'}`
         });
 
-        // 2. "Quiet expenses" in Cafe/Coffee
         const cafeTx = expenses.filter((t) => t.category === 'cafe');
         const cafeSmall = cafeTx.filter((t) => (Number(t.amount) || 0) <= 350);
         const cafeTotal = cafeTx.reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -2894,7 +3343,7 @@
             tone: 'warn',
             emoji: '☕',
             title: 'Попередження про «тихі витрати»',
-            text: `Зафіксовано ${cafeTx.length} невеликих покупок у «Кафе/Кава» на загальну суму ${formatMoney(cafeTotal)}. Такі дрібні чеки непомітно забирають ${Math.round((cafeTotal / totalExp) * 100)}% ваших витрат.`
+            text: `Зафіксовано ${cafeTx.length} невеликих покупок у «Кафе/Кава» на суму ${formatMoney(cafeTotal)}. Такі дрібні чеки непомітно забирають ${Math.round((cafeTotal / totalExp) * 100)}% ваших витрат.`
           });
         } else {
           insights.push({
@@ -2905,13 +3354,10 @@
           });
         }
 
-        // 3. Month-end forecast
         const now = new Date();
         const curMk = getMonthKey(now);
         const { year, monthIndex } = parseMonthKey(mk);
         const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-        const balances = computeAccountBalances();
-        const totalBalance = balances.card + balances.cash + balances.stash;
 
         if (mk === curMk) {
           const cf = computeCashFlow(now);
@@ -2919,24 +3365,23 @@
           const daysRemaining = Math.max(0, daysInMonth - now.getDate());
           const dailyBurn = totalExp / daysPassed;
           const projectedRest = dailyBurn * daysRemaining;
-          const expectedBoost = cf.salaryPending ? cf.salaryAmount : 0;
-          const projectedEndBalance = totalBalance + expectedBoost - cf.unpaidTotal - projectedRest;
-          const salaryNote = cf.salaryPending ? ` та очікуваної ЗП (${cf.dayFrom}–${cf.dayTo}-го)` : '';
+          const projectedEndBalance = cf.totalBalance + cf.pendingSum - cf.unpaidTotal - projectedRest;
+          const payoutNote = cf.pendingSum > 0 ? ` та очікуваних виплат (+${formatMoney(cf.pendingSum)})` : '';
 
           if (projectedEndBalance >= 0) {
             insights.push({
               tone: 'good',
               emoji: '📈',
               title: 'Грошей вистачить до кінця місяця',
-              text: `Ваш темп витрат — ~${formatMoney(Math.round(dailyBurn))}/день. З урахуванням неоплачених підписок${salaryNote} наприкінці місяця прогнозується залишок близько ${formatMoney(Math.round(projectedEndBalance))}.`
+              text: `Ваш темп витрат — ~${formatMoney(Math.round(dailyBurn))}/день. З урахуванням регулярних платежів${payoutNote} наприкінці місяця прогнозується залишок ~${formatMoney(Math.round(projectedEndBalance))}.`
             });
           } else {
-            const safeCap = Math.max(0, Math.floor((totalBalance + expectedBoost - cf.unpaidTotal) / Math.max(1, daysRemaining + 1)));
+            const safeCap = Math.max(0, Math.floor((cf.totalBalance + cf.pendingSum - cf.unpaidTotal) / Math.max(1, daysRemaining + 1)));
             insights.push({
               tone: 'danger',
               emoji: '🚨',
               title: 'Ризик перевищення бюджету',
-              text: `При темпі ~${formatMoney(Math.round(dailyBurn))}/день до кінця місяця (навіть з урахуванням підписок${salaryNote}) може не вистачити ${formatMoney(Math.round(Math.abs(projectedEndBalance)))}. Орієнтир на день — до ${formatMoney(safeCap)}.`
+              text: `При темпі ~${formatMoney(Math.round(dailyBurn))}/день до кінця місяця (з урахуванням регулярних${payoutNote}) може не вистачити ${formatMoney(Math.round(Math.abs(projectedEndBalance)))}. Орієнтир на день — до ${formatMoney(safeCap)}.`
             });
           }
         } else {
@@ -2982,7 +3427,7 @@
             <div class="limit-item">
               <div class="limit-top">
                 <span>${cat.emoji} ${escapeHtml(cat.name)}</span>
-                <span class="tabular">
+                <span class="tabular money-mask">
                   <strong>${formatMoney(spent)}</strong>
                   <span style="color:var(--text-muted);"> / ${formatMoney(limit)} (${pct}%)</span>
                 </span>
@@ -2996,31 +3441,49 @@
       }
 
       // ==============================
-      // 10. RENDERING: SUBSCRIPTIONS
+      // 11. RENDERING: SUBSCRIPTIONS, INSTALLMENTS & CREDITS
       // ==============================
       function renderSubscriptions() {
         const now = new Date();
         const curMk = getMonthKey(now);
         const todayNum = now.getDate();
         const paidMap = state.meta.paidSubs[curMk] || {};
-
-        const monthTotal = state.meta.subscriptions.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        document.getElementById('subsMonthTotal').textContent = formatMoney(monthTotal);
-        document.getElementById('subsYearTotal').textContent = formatMoney(monthTotal * 12);
-
         const cf = computeCashFlow(now);
+
+        const activeSubs = state.meta.subscriptions.filter((s) => {
+          const k = getSubKind(s.kind);
+          return !(k.hasTerm && Number(s.totalCount) > 0 && Number(s.paidCount) >= Number(s.totalCount));
+        });
+
+        const monthTotal = activeSubs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        // For yearly total, multiply regular subs by 12, and capped installments by remaining payments (up to 12)
+        const yearTotal = activeSubs.reduce((s, x) => {
+          const k = getSubKind(x.kind);
+          if (k.hasTerm && Number(x.totalCount) > 0) {
+            const rem = Math.max(0, Number(x.totalCount) - (Number(x.paidCount) || 0));
+            return s + (Number(x.amount) || 0) * Math.min(12, rem);
+          }
+          return s + (Number(x.amount) || 0) * 12;
+        }, 0);
+
+        document.getElementById('subsMonthTotal').textContent = formatMoney(monthTotal);
+        document.getElementById('subsYearTotal').textContent = formatMoney(yearTotal);
+
         const salSum = document.getElementById('subsSalarySummary');
         if (salSum) {
-          if (cf.salaryEnabled) {
-            salSum.textContent = `${formatMoney(cf.salaryAmount)} • ${cf.dayFrom}–${cf.dayTo} числа${cf.salaryReceived ? ' (вже отримано)' : ''}`;
+          if (cf.enabledPayouts.length > 0) {
+            salSum.textContent = cf.enabledPayouts
+              .map((p) => `${p.label}: ${formatMoney(p.amount)} (${p.dayFrom}–${p.dayTo})`)
+              .join('  •  ');
           } else {
-            salSum.textContent = 'Не налаштовано (враховуйте ЗП у ліміті)';
+            salSum.textContent = 'Не налаштовано (додайте Аванс / ЗП)';
           }
         }
+        renderPayoutButtons('subsPayoutActionsRow', cf.payouts);
 
         const listEl = document.getElementById('subsList');
         if (state.meta.subscriptions.length === 0) {
-          listEl.innerHTML = `<div class="card muted-empty">Немає регулярних платежів. Додайте підписки (Spotify, Netflix, інтернет) або комунальні послуги.</div>`;
+          listEl.innerHTML = `<div class="card muted-empty">Немає регулярних платежів. Додайте підписки, комуналку, оплату частинами, розсрочку або кредит.</div>`;
           return;
         }
 
@@ -3028,44 +3491,79 @@
         listEl.innerHTML = sorted.map((sub) => {
           const isPaid = Boolean(paidMap[sub.id]);
           const diff = sub.day - todayNum;
-          const isSoon = !isPaid && diff <= 3;
-          const cat = getCategoryById(sub.category, 'expense');
+          const kindKey = SUB_KINDS[sub.kind] ? sub.kind : 'subscription';
+          const kind = SUB_KINDS[kindKey];
+          const hasTerm = kind.hasTerm && Number(sub.totalCount) > 0;
+          const paidCnt = Math.max(0, Number(sub.paidCount) || 0);
+          const totalCnt = Math.max(1, Number(sub.totalCount) || 1);
+          const isCompleted = hasTerm && paidCnt >= totalCnt;
+          const isSoon = !isPaid && !isCompleted && diff <= 3;
 
           let statusHtml = `<span class="sub-status status-wait">Очікує (${sub.day}-го числа)</span>`;
-          if (isPaid) statusHtml = `<span class="sub-status status-paid">✓ Оплачено цього місяця</span>`;
+          if (isCompleted) statusHtml = `<span class="sub-status status-paid">🎉 Повністю погашено!</span>`;
+          else if (isPaid) statusHtml = `<span class="sub-status status-paid">✓ Оплачено цього місяця</span>`;
           else if (diff < 0) statusHtml = `<span class="sub-status status-soon">Прострочено (${sub.day}-го)</span>`;
           else if (diff === 0) statusHtml = `<span class="sub-status status-soon">Сьогодні!</span>`;
           else if (isSoon) statusHtml = `<span class="sub-status status-soon">Через ${diff} дн.</span>`;
 
+          let termHtml = '';
+          if (hasTerm) {
+            const pct = Math.min(100, Math.round((paidCnt / totalCnt) * 100));
+            const remCount = Math.max(0, totalCnt - paidCnt);
+            const remAmount = remCount * (Number(sub.amount) || 0);
+            termHtml = `
+              <div>
+                <div class="installment-bar-info tabular">
+                  <span>Сплачено ${paidCnt} з ${totalCnt} платежів</span>
+                  <span class="money-mask">Залишок: ${formatMoney(remAmount)}</span>
+                </div>
+                <div class="progress-track slim">
+                  <div class="progress-fill ${isCompleted ? 'fill-green' : 'fill-indigo'}" style="width:${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }
+
           return `
-            <div class="sub-card ${isPaid ? 'paid' : isSoon ? 'soon' : ''}">
-              <div class="tx-left">
-                <div class="tx-emoji">${cat.emoji}</div>
-                <div class="tx-info">
-                  <div class="tx-cat">${escapeHtml(sub.name)}</div>
-                  <div class="tx-note">${cat.name} • ${getAccountName(sub.account)}</div>
-                  ${statusHtml}
+            <div class="sub-card ${isPaid || isCompleted ? 'paid' : isSoon ? 'soon' : ''}">
+              <div class="sub-card-top">
+                <div class="tx-left">
+                  <div class="tx-emoji">${kind.emoji}</div>
+                  <div class="tx-info">
+                    <div class="tx-cat">
+                      <span>${escapeHtml(sub.name)}</span>
+                      <span class="kind-badge kind-${kindKey}">${kind.label}</span>
+                    </div>
+                    <div class="tx-note">${getAccountName(sub.account)} • ${sub.day}-го числа</div>
+                    ${statusHtml}
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                  <div class="tabular money-mask" style="font-size:15px;font-weight:700;">${formatMoney(sub.amount)}</div>
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    ${isPaid
+                      ? `<button type="button" class="btn-mini btn-mini-ghost" data-unpay-sub="${sub.id}">Скасувати</button>`
+                      : !isCompleted
+                        ? `<button type="button" class="btn-mini btn-mini-emerald" data-pay-sub="${sub.id}">Оплачено</button>`
+                        : ''
+                    }
+                    <button type="button" class="tx-edit-btn" data-edit-sub="${sub.id}" title="Редагувати" aria-label="Редагувати">
+                      <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                    </button>
+                    <button type="button" class="tx-del" data-del-sub="${sub.id}" title="Видалити" aria-label="Видалити">
+                      <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
-                <div class="tabular" style="font-size:15px;font-weight:700;">${formatMoney(sub.amount)}</div>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  ${isPaid
-                    ? `<button type="button" class="btn-mini btn-mini-ghost" data-unpay-sub="${sub.id}">Скасувати</button>`
-                    : `<button type="button" class="btn-mini btn-mini-emerald" data-pay-sub="${sub.id}">Оплачено</button>`
-                  }
-                  <button type="button" class="tx-del" data-del-sub="${sub.id}" title="Видалити підписку" aria-label="Видалити">
-                    <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
-                  </button>
-                </div>
-              </div>
+              ${termHtml}
             </div>
           `;
         }).join('');
       }
 
       // ==============================
-      // 11. RENDERING: GOALS ("БАНКИ")
+      // 12. RENDERING: GOALS ("БАНКИ")
       // ==============================
       function renderGoals() {
         const savedTotal = state.meta.goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
@@ -3093,7 +3591,7 @@
                   <div class="goal-emoji">${goal.emoji || '🎯'}</div>
                   <div style="min-width:0;">
                     <div class="goal-name">${escapeHtml(goal.name)}</div>
-                    <div class="goal-amounts tabular">${formatMoney(saved)} з ${formatMoney(target)}</div>
+                    <div class="goal-amounts tabular money-mask">${formatMoney(saved)} з ${formatMoney(target)}</div>
                   </div>
                 </div>
                 <span class="goal-pct-badge tabular" style="${isDone ? 'background:var(--emerald-soft);color:#34D399;' : ''}">${pct}%</span>
@@ -3127,8 +3625,32 @@
       }
 
       // ==============================
-      // 12. QUICK INPUT BOTTOM SHEET
+      // 13. QUICK INPUT / EDIT BOTTOM SHEET
       // ==============================
+      function syncQuickTypeUI() {
+        document.getElementById('typeExpBtn').className = state.quickType === 'expense' ? 'segment-btn active-exp' : 'segment-btn';
+        document.getElementById('typeIncBtn').className = state.quickType === 'income' ? 'segment-btn active-inc' : 'segment-btn';
+        document.getElementById('typeTrfBtn').className = state.quickType === 'transfer' ? 'segment-btn active-trf' : 'segment-btn';
+
+        const isTransfer = state.quickType === 'transfer';
+        document.getElementById('quickAccFromLabel').textContent = isTransfer ? 'З рахунку' : 'Рахунок';
+        document.getElementById('quickToAccWrap').style.display = isTransfer ? 'block' : 'none';
+        document.getElementById('quickCatGrid').style.display = isTransfer ? 'none' : 'grid';
+
+        if (isTransfer && state.quickAcc === state.quickToAcc) {
+          state.quickToAcc = state.quickAcc === 'card' ? 'cash' : 'card';
+        }
+
+        document.querySelectorAll('#quickAccRow .pill-opt').forEach((el) => {
+          el.classList.toggle('active', el.getAttribute('data-acc') === state.quickAcc);
+        });
+        document.querySelectorAll('#quickToAccRow .pill-opt').forEach((el) => {
+          el.classList.toggle('active', el.getAttribute('data-to-acc') === state.quickToAcc);
+        });
+
+        if (!isTransfer) renderQuickCategories();
+      }
+
       function renderQuickCategories() {
         const grid = document.getElementById('quickCatGrid');
         const cats = state.quickType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -3172,10 +3694,44 @@
 
       function openQuickAdd() {
         haptic('light');
+        state.editingTx = null;
+        state.quickType = 'expense';
         state.quickAmountStr = '0';
+        document.getElementById('quickSheetTitle').textContent = 'Нова операція';
+        document.getElementById('saveTxBtn').textContent = 'Зберегти операцію';
         document.getElementById('quickNoteInput').value = '';
+        const dateInput = document.getElementById('quickDateInput');
+        dateInput.style.display = 'none';
+        dateInput.value = '';
         updateKeypadDisplay();
-        renderQuickCategories();
+        syncQuickTypeUI();
+        openOverlay('quickAddOverlay');
+      }
+
+      function openEditTransaction(txId, monthKey) {
+        const list = state.txByMonth[monthKey] || [];
+        const tx = list.find((t) => t.id === txId);
+        if (!tx) return;
+
+        haptic('light');
+        state.editingTx = { id: tx.id, monthKey, origDate: tx.date };
+        state.quickType = tx.type || 'expense';
+        state.quickAcc = tx.account || 'card';
+        state.quickToAcc = tx.toAccount || (state.quickAcc === 'card' ? 'cash' : 'card');
+        state.quickCat = tx.category || 'groceries';
+        state.quickAmountStr = String(tx.amount || 0);
+
+        document.getElementById('quickSheetTitle').textContent = 'Редагувати операцію';
+        document.getElementById('saveTxBtn').textContent = 'Оновити операцію';
+        document.getElementById('quickNoteInput').value = tx.note || '';
+
+        const dateInput = document.getElementById('quickDateInput');
+        dateInput.style.display = 'block';
+        const d = new Date(tx.date);
+        dateInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        updateKeypadDisplay();
+        syncQuickTypeUI();
         openOverlay('quickAddOverlay');
       }
 
@@ -3187,15 +3743,63 @@
           return;
         }
 
+        if (state.quickType === 'transfer' && state.quickAcc === state.quickToAcc) {
+          haptic('error');
+          showToast('Оберіть різні рахунки для переказу');
+          return;
+        }
+
+        const note = document.getElementById('quickNoteInput').value.trim();
+        const roundedAmt = Math.round(amount * 100) / 100;
+
+        if (state.editingTx) {
+          const { id, monthKey: oldMk, origDate } = state.editingTx;
+          const dateVal = document.getElementById('quickDateInput').value;
+          let newDate = new Date(origDate);
+          if (dateVal) {
+            const [yy, mm, dd] = dateVal.split('-').map(Number);
+            newDate.setFullYear(yy, mm - 1, dd);
+          }
+          const newMk = getMonthKey(newDate);
+
+          const updatedTx = {
+            id,
+            type: state.quickType,
+            amount: roundedAmt,
+            category: state.quickType === 'transfer' ? 'transfer' : state.quickCat,
+            account: state.quickAcc,
+            toAccount: state.quickType === 'transfer' ? state.quickToAcc : undefined,
+            note,
+            date: newDate.toISOString()
+          };
+
+          // Remove from old month, insert into new month
+          if (state.txByMonth[oldMk]) {
+            state.txByMonth[oldMk] = state.txByMonth[oldMk].filter((t) => t.id !== id);
+            await saveMonthTx(oldMk);
+          }
+          if (!state.txByMonth[newMk]) state.txByMonth[newMk] = [];
+          state.txByMonth[newMk].unshift(updatedTx);
+          await saveMonthTx(newMk);
+
+          state.editingTx = null;
+          closeOverlay('quickAddOverlay');
+          haptic('success');
+          showToast('Операцію оновлено');
+          renderAll();
+          return;
+        }
+
         const now = new Date();
         const mk = getMonthKey(now);
         const tx = {
           id: uid(),
           type: state.quickType,
-          amount: Math.round(amount * 100) / 100,
-          category: state.quickCat,
+          amount: roundedAmt,
+          category: state.quickType === 'transfer' ? 'transfer' : state.quickCat,
           account: state.quickAcc,
-          note: document.getElementById('quickNoteInput').value.trim(),
+          toAccount: state.quickType === 'transfer' ? state.quickToAcc : undefined,
+          note,
           date: now.toISOString()
         };
 
@@ -3205,13 +3809,88 @@
 
         closeOverlay('quickAddOverlay');
         haptic('success');
-        showToast(tx.type === 'income' ? `Дохід +${formatMoney(tx.amount)} збережено` : `Витрату ${formatMoney(tx.amount)} збережено`);
+        if (tx.type === 'transfer') {
+          showToast(`Переказ ${formatMoney(tx.amount)} виконано`);
+        } else {
+          showToast(tx.type === 'income' ? `Дохід +${formatMoney(tx.amount)} збережено` : `Витрату ${formatMoney(tx.amount)} збережено`);
+        }
         renderAll();
       }
 
       // ==============================
-      // 13. ACTIONS: SUBS, GOALS, ACCOUNTS, BACKUP
+      // 14. ACTIONS: PAYOUTS, SUBS, GOALS, ACCOUNTS, BACKUP
       // ==============================
+      function openReceivePayoutModal(payoutKey) {
+        const ei = state.meta.expectedIncomes || createDefaultExpectedIncomes();
+        const cfg = ei[payoutKey];
+        if (!cfg) return;
+        state.receivingPayoutKey = payoutKey;
+        const label = payoutKey === 'advance' ? '⚡ Отримав аванс' : '💼 Отримав ЗП';
+        document.getElementById('receivePayoutTitle').textContent = label;
+        document.getElementById('receivePayoutAmountInput').value = cfg.amount || '';
+        document.getElementById('receivePayoutAccSelect').value = 'card';
+        openOverlay('receivePayoutOverlay');
+      }
+
+      async function confirmReceivePayout() {
+        const key = state.receivingPayoutKey;
+        if (!key) return;
+        const amount = parseFloat(document.getElementById('receivePayoutAmountInput').value);
+        const acc = document.getElementById('receivePayoutAccSelect').value;
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+          haptic('error');
+          showToast('Введіть суму більше 0 ₴');
+          return;
+        }
+
+        const now = new Date();
+        const mk = getMonthKey(now);
+        const label = key === 'advance' ? 'Аванс' : 'Зарплата';
+        const tag = key === 'advance' ? '#аванс' : '#зп';
+
+        const tx = {
+          id: uid(),
+          type: 'income',
+          amount: Math.round(amount * 100) / 100,
+          category: 'salary',
+          account: acc,
+          note: `${label} за місяць ${tag}`,
+          date: now.toISOString()
+        };
+
+        if (!state.txByMonth[mk]) state.txByMonth[mk] = [];
+        state.txByMonth[mk].unshift(tx);
+
+        state.meta.expectedIncomes[key].receivedMonths = state.meta.expectedIncomes[key].receivedMonths || {};
+        state.meta.expectedIncomes[key].receivedMonths[mk] = tx.id;
+
+        await saveMonthTx(mk);
+        await saveMeta();
+        closeOverlay('receivePayoutOverlay');
+        haptic('success');
+        showToast(`${label} +${formatMoney(tx.amount)} зараховано!`);
+        renderAll();
+      }
+
+      async function undoPayoutReceived(payoutKey) {
+        const mk = getMonthKey(new Date());
+        const cfg = state.meta.expectedIncomes && state.meta.expectedIncomes[payoutKey];
+        if (!cfg || !cfg.receivedMonths || !cfg.receivedMonths[mk]) return;
+
+        const linkedTxId = cfg.receivedMonths[mk];
+        delete cfg.receivedMonths[mk];
+
+        if (typeof linkedTxId === 'string' && state.txByMonth[mk]) {
+          state.txByMonth[mk] = state.txByMonth[mk].filter((t) => t.id !== linkedTxId);
+          await saveMonthTx(mk);
+        }
+        await saveMeta();
+        haptic('light');
+        showToast('Статус виплати повернуто в очікування');
+        renderAll();
+      }
+
       async function markSubPaid(subId) {
         const sub = state.meta.subscriptions.find((s) => s.id === subId);
         if (!sub) return;
@@ -3219,6 +3898,11 @@
         const mk = getMonthKey(now);
         if (!state.meta.paidSubs[mk]) state.meta.paidSubs[mk] = {};
         if (state.meta.paidSubs[mk][subId]) return;
+
+        const kind = getSubKind(sub.kind);
+        if (kind.hasTerm && Number(sub.totalCount) > 0) {
+          sub.paidCount = Math.min(Number(sub.totalCount), (Number(sub.paidCount) || 0) + 1);
+        }
 
         const tx = {
           id: uid(),
@@ -3247,6 +3931,11 @@
         const linkedTxId = state.meta.paidSubs[mk][subId];
         delete state.meta.paidSubs[mk][subId];
 
+        const sub = state.meta.subscriptions.find((s) => s.id === subId);
+        if (sub && getSubKind(sub.kind).hasTerm && Number(sub.paidCount) > 0) {
+          sub.paidCount = Math.max(0, Number(sub.paidCount) - 1);
+        }
+
         if (state.txByMonth[mk]) {
           state.txByMonth[mk] = state.txByMonth[mk].filter((t) => t.id !== linkedTxId);
           await saveMonthTx(mk);
@@ -3260,15 +3949,29 @@
       async function deleteTransaction(txId, monthKey) {
         if (!state.txByMonth[monthKey]) return;
         state.txByMonth[monthKey] = state.txByMonth[monthKey].filter((t) => t.id !== txId);
-        // Also unlink if it was a paid subscription
+
+        let metaChanged = false;
         if (state.meta.paidSubs[monthKey]) {
           Object.keys(state.meta.paidSubs[monthKey]).forEach((subId) => {
             if (state.meta.paidSubs[monthKey][subId] === txId) {
               delete state.meta.paidSubs[monthKey][subId];
+              const sub = state.meta.subscriptions.find((s) => s.id === subId);
+              if (sub && getSubKind(sub.kind).hasTerm && Number(sub.paidCount) > 0) {
+                sub.paidCount = Math.max(0, Number(sub.paidCount) - 1);
+              }
+              metaChanged = true;
             }
           });
-          await saveMeta();
         }
+        ['advance', 'salary'].forEach((pk) => {
+          const cfg = state.meta.expectedIncomes && state.meta.expectedIncomes[pk];
+          if (cfg && cfg.receivedMonths && cfg.receivedMonths[monthKey] === txId) {
+            delete cfg.receivedMonths[monthKey];
+            metaChanged = true;
+          }
+        });
+
+        if (metaChanged) await saveMeta();
         await saveMonthTx(monthKey);
         haptic('light');
         showToast('Операцію видалено');
@@ -3294,7 +3997,6 @@
           showToast('Введіть коректну суму');
           return;
         }
-        // Adjust initial offset so current calculated balance equals desiredCurrent
         const currentBalances = computeAccountBalances();
         const txNet = (currentBalances[accId] || 0) - (Number(state.meta.accounts[accId]) || 0);
         state.meta.accounts[accId] = Math.round((desiredCurrent - txNet) * 100) / 100;
@@ -3306,51 +4008,101 @@
       }
 
       function openSalaryModal() {
-        const mk = getMonthKey(new Date());
-        const ei = state.meta.expectedIncome || { enabled: false, amount: 0, dayFrom: 24, dayTo: 29, receivedMonths: {} };
-        document.getElementById('salaryEnabledInput').checked = Boolean(ei.enabled);
-        document.getElementById('salaryAmountInput').value = ei.amount || '';
-        document.getElementById('salaryDayFromInput').value = ei.dayFrom || 24;
-        document.getElementById('salaryDayToInput').value = ei.dayTo || 29;
-        document.getElementById('salaryReceivedInput').checked = isExpectedSalaryReceived(mk);
+        const ei = state.meta.expectedIncomes || createDefaultExpectedIncomes();
+        document.getElementById('advEnabledInput').checked = Boolean(ei.advance.enabled);
+        document.getElementById('advAmountInput').value = ei.advance.amount || '';
+        document.getElementById('advDayFromInput').value = ei.advance.dayFrom || 10;
+        document.getElementById('advDayToInput').value = ei.advance.dayTo || 15;
+
+        document.getElementById('salEnabledInput').checked = Boolean(ei.salary.enabled);
+        document.getElementById('salAmountInput').value = ei.salary.amount || '';
+        document.getElementById('salDayFromInput').value = ei.salary.dayFrom || 24;
+        document.getElementById('salDayToInput').value = ei.salary.dayTo || 29;
         openOverlay('salaryModalOverlay');
       }
 
       async function saveSalarySettings() {
-        const mk = getMonthKey(new Date());
-        const enabled = document.getElementById('salaryEnabledInput').checked;
-        const amount = parseFloat(document.getElementById('salaryAmountInput').value) || 0;
-        let dayFrom = parseInt(document.getElementById('salaryDayFromInput').value, 10) || 24;
-        let dayTo = parseInt(document.getElementById('salaryDayToInput').value, 10) || 29;
-        const received = document.getElementById('salaryReceivedInput').checked;
+        const advEnabled = document.getElementById('advEnabledInput').checked;
+        const advAmount = parseFloat(document.getElementById('advAmountInput').value) || 0;
+        let advFrom = Math.min(31, Math.max(1, parseInt(document.getElementById('advDayFromInput').value, 10) || 10));
+        let advTo = Math.min(31, Math.max(advFrom, parseInt(document.getElementById('advDayToInput').value, 10) || 15));
 
-        dayFrom = Math.min(31, Math.max(1, dayFrom));
-        dayTo = Math.min(31, Math.max(dayFrom, dayTo));
+        const salEnabled = document.getElementById('salEnabledInput').checked;
+        const salAmount = parseFloat(document.getElementById('salAmountInput').value) || 0;
+        let salFrom = Math.min(31, Math.max(1, parseInt(document.getElementById('salDayFromInput').value, 10) || 24));
+        let salTo = Math.min(31, Math.max(salFrom, parseInt(document.getElementById('salDayToInput').value, 10) || 29));
 
-        if (enabled && amount <= 0) {
+        if ((advEnabled && advAmount <= 0) || (salEnabled && salAmount <= 0)) {
           haptic('error');
-          showToast('Вкажіть суму очікуваної ЗП більше 0 ₴');
+          showToast('Вкажіть суму більше 0 ₴ для увімкненої виплати');
           return;
         }
 
-        if (!state.meta.expectedIncome) {
-          state.meta.expectedIncome = { enabled: false, amount: 0, dayFrom: 24, dayTo: 29, receivedMonths: {} };
-        }
-        state.meta.expectedIncome.enabled = enabled;
-        state.meta.expectedIncome.amount = Math.round(amount * 100) / 100;
-        state.meta.expectedIncome.dayFrom = dayFrom;
-        state.meta.expectedIncome.dayTo = dayTo;
-        state.meta.expectedIncome.receivedMonths = state.meta.expectedIncome.receivedMonths || {};
-        state.meta.expectedIncome.receivedMonths[mk] = received;
+        const ei = state.meta.expectedIncomes || createDefaultExpectedIncomes();
+        ei.advance = Object.assign({}, ei.advance, {
+          enabled: advEnabled,
+          amount: Math.round(advAmount * 100) / 100,
+          dayFrom: advFrom,
+          dayTo: advTo
+        });
+        ei.salary = Object.assign({}, ei.salary, {
+          enabled: salEnabled,
+          amount: Math.round(salAmount * 100) / 100,
+          dayFrom: salFrom,
+          dayTo: salTo
+        });
+        state.meta.expectedIncomes = ei;
 
         await saveMeta();
         closeOverlay('salaryModalOverlay');
         haptic('success');
-        showToast(enabled ? `Очікувану ЗП (${dayFrom}–${dayTo}-го) збережено` : 'Врахування ЗП вимкнено');
+        showToast('Вікна Авансу та ЗП збережено');
         renderAll();
       }
 
-      async function saveNewSubscription() {
+      function syncSubKindFields() {
+        const kindKey = document.getElementById('subKindSelect').value;
+        const kind = getSubKind(kindKey);
+        document.getElementById('subInstallmentFields').style.display = kind.hasTerm ? 'block' : 'none';
+      }
+
+      function openAddSubModal() {
+        state.editingSubId = null;
+        document.getElementById('subModalTitle').textContent = 'Новий регулярний платіж';
+        document.getElementById('saveSubBtn').textContent = 'Додати платіж';
+        document.getElementById('subKindSelect').value = 'subscription';
+        document.getElementById('subNameInput').value = '';
+        document.getElementById('subAmountInput').value = '';
+        document.getElementById('subDayInput').value = '';
+        document.getElementById('subPaidCountInput').value = '0';
+        document.getElementById('subTotalCountInput').value = '';
+        document.getElementById('subCatSelect').value = 'subscriptions';
+        document.getElementById('subAccSelect').value = 'card';
+        syncSubKindFields();
+        openOverlay('subModalOverlay');
+      }
+
+      function openEditSubModal(subId) {
+        const sub = state.meta.subscriptions.find((s) => s.id === subId);
+        if (!sub) return;
+        state.editingSubId = subId;
+        document.getElementById('subModalTitle').textContent = 'Редагувати платіж';
+        document.getElementById('saveSubBtn').textContent = 'Зберегти зміни';
+        document.getElementById('subKindSelect').value = SUB_KINDS[sub.kind] ? sub.kind : 'subscription';
+        document.getElementById('subNameInput').value = sub.name || '';
+        document.getElementById('subAmountInput').value = sub.amount || '';
+        document.getElementById('subDayInput').value = sub.day || 15;
+        document.getElementById('subPaidCountInput').value = sub.paidCount || 0;
+        document.getElementById('subTotalCountInput').value = sub.totalCount || '';
+        document.getElementById('subCatSelect').value = sub.category || 'subscriptions';
+        document.getElementById('subAccSelect').value = sub.account || 'card';
+        syncSubKindFields();
+        openOverlay('subModalOverlay');
+      }
+
+      async function saveSubscription() {
+        const kindKey = document.getElementById('subKindSelect').value;
+        const kind = getSubKind(kindKey);
         const name = document.getElementById('subNameInput').value.trim();
         const amount = parseFloat(document.getElementById('subAmountInput').value);
         const day = parseInt(document.getElementById('subDayInput').value, 10);
@@ -3363,22 +4115,34 @@
           return;
         }
 
-        state.meta.subscriptions.push({
-          id: uid(),
+        const totalCount = kind.hasTerm ? (parseInt(document.getElementById('subTotalCountInput').value, 10) || 0) : 0;
+        const paidCount = kind.hasTerm ? Math.max(0, parseInt(document.getElementById('subPaidCountInput').value, 10) || 0) : 0;
+
+        const record = {
+          id: state.editingSubId || uid(),
+          kind: kindKey,
           name,
           amount: Math.round(amount * 100) / 100,
           day,
           category,
-          account
-        });
+          account,
+          paidCount: kind.hasTerm ? paidCount : undefined,
+          totalCount: kind.hasTerm && totalCount > 0 ? totalCount : undefined
+        };
+
+        if (state.editingSubId) {
+          const idx = state.meta.subscriptions.findIndex((s) => s.id === state.editingSubId);
+          if (idx !== -1) state.meta.subscriptions[idx] = record;
+          state.editingSubId = null;
+          showToast(`Платіж «${name}» оновлено`);
+        } else {
+          state.meta.subscriptions.push(record);
+          showToast(`Платіж «${name}» додано`);
+        }
 
         await saveMeta();
-        document.getElementById('subNameInput').value = '';
-        document.getElementById('subAmountInput').value = '';
-        document.getElementById('subDayInput').value = '';
         closeOverlay('subModalOverlay');
         haptic('success');
-        showToast(`Платіж «${name}» додано`);
         renderAll();
       }
 
@@ -3496,7 +4260,7 @@
       function exportBackupJson() {
         const payload = {
           app: 'Розумний Гаманець',
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           meta: state.meta,
           txByMonth: state.txByMonth
@@ -3527,6 +4291,7 @@
           await clearAllData();
           state.meta = Object.assign(createDefaultMeta(), parsed.meta);
           state.meta.accounts = Object.assign({ card: 0, cash: 0, stash: 0 }, parsed.meta.accounts || {});
+          state.meta.expectedIncomes = Object.assign(createDefaultExpectedIncomes(), parsed.meta.expectedIncomes || {});
           state.txByMonth = parsed.txByMonth || {};
 
           await saveMeta();
@@ -3544,7 +4309,7 @@
       }
 
       // ==============================
-      // 14. OVERLAYS & CONFIRM DIALOG
+      // 15. OVERLAYS & CONFIRM DIALOG
       // ==============================
       function openOverlay(id) {
         const el = document.getElementById(id);
@@ -3568,7 +4333,7 @@
       }
 
       // ==============================
-      // 15. TAB SWITCHING & EVENTS
+      // 16. TAB SWITCHING & EVENTS
       // ==============================
       function switchTab(tab) {
         if (state.activeTab === tab) return;
@@ -3588,7 +4353,27 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function setSearchFilter(val) {
+        state.searchQuery = val;
+        document.getElementById('txSearchInput').value = val;
+        renderTransactionFeed(new Date());
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
       function bindEvents() {
+        // Privacy mode toggle
+        document.getElementById('togglePrivacyBtn').addEventListener('click', async () => {
+          haptic('light');
+          state.meta.privacyMode = !state.meta.privacyMode;
+          applyPrivacyUI();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+          await saveMeta();
+        });
+
         // Dock tabs
         document.querySelectorAll('.dock-tab').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
@@ -3596,6 +4381,17 @@
 
         // Quick Add open
         document.getElementById('openQuickAddBtn').addEventListener('click', openQuickAdd);
+
+        // Search input
+        document.getElementById('txSearchInput').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderTransactionFeed(new Date());
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        });
+        document.getElementById('clearSearchBtn').addEventListener('click', () => setSearchFilter(''));
+        document.getElementById('resetTagFilterBtn').addEventListener('click', () => setSearchFilter(''));
 
         // Close overlays via backdrop or close button
         document.querySelectorAll('.overlay').forEach((ov) => {
@@ -3608,21 +4404,21 @@
           btn.addEventListener('click', () => closeOverlay(btn.getAttribute('data-close-overlay')));
         });
 
-        // Quick Add: Expense / Income toggle
+        // Quick Add: Expense / Income / Transfer toggle
         document.getElementById('typeExpBtn').addEventListener('click', () => {
           haptic('light');
           state.quickType = 'expense';
-          document.getElementById('typeExpBtn').className = 'segment-btn active-exp';
-          document.getElementById('typeIncBtn').className = 'segment-btn';
-          renderQuickCategories();
+          syncQuickTypeUI();
         });
-
         document.getElementById('typeIncBtn').addEventListener('click', () => {
           haptic('light');
           state.quickType = 'income';
-          document.getElementById('typeIncBtn').className = 'segment-btn active-inc';
-          document.getElementById('typeExpBtn').className = 'segment-btn';
-          renderQuickCategories();
+          syncQuickTypeUI();
+        });
+        document.getElementById('typeTrfBtn').addEventListener('click', () => {
+          haptic('light');
+          state.quickType = 'transfer';
+          syncQuickTypeUI();
         });
 
         // Quick Add: Account pills
@@ -3631,9 +4427,14 @@
           if (!btn) return;
           haptic('light');
           state.quickAcc = btn.getAttribute('data-acc');
-          document.querySelectorAll('#quickAccRow .pill-opt').forEach((el) => {
-            el.classList.toggle('active', el === btn);
-          });
+          syncQuickTypeUI();
+        });
+        document.getElementById('quickToAccRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-to-acc]');
+          if (!btn) return;
+          haptic('light');
+          state.quickToAcc = btn.getAttribute('data-to-acc');
+          syncQuickTypeUI();
         });
 
         // Quick Add: Category grid
@@ -3660,7 +4461,6 @@
           state.analyticsMonth = shiftMonthKey(state.analyticsMonth, -1);
           renderAnalytics();
         });
-
         document.getElementById('nextMonthBtn').addEventListener('click', () => {
           haptic('light');
           state.analyticsMonth = shiftMonthKey(state.analyticsMonth, 1);
@@ -3677,9 +4477,10 @@
         // Subscriptions modal
         document.getElementById('openAddSubBtn').addEventListener('click', () => {
           haptic('light');
-          openOverlay('subModalOverlay');
+          openAddSubModal();
         });
-        document.getElementById('saveSubBtn').addEventListener('click', saveNewSubscription);
+        document.getElementById('subKindSelect').addEventListener('change', syncSubKindFields);
+        document.getElementById('saveSubBtn').addEventListener('click', saveSubscription);
 
         // Goals modal
         document.getElementById('openAddGoalBtn').addEventListener('click', () => {
@@ -3687,7 +4488,6 @@
           renderGoalEmojiPicker();
           openOverlay('goalModalOverlay');
         });
-
         document.getElementById('goalEmojiPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-gemoji]');
           if (!btn) return;
@@ -3695,14 +4495,13 @@
           state.selectedGoalEmoji = btn.getAttribute('data-gemoji');
           renderGoalEmojiPicker();
         });
-
         document.getElementById('saveGoalBtn').addEventListener('click', saveNewGoal);
         document.getElementById('confirmTopUpBtn').addEventListener('click', confirmTopUpGoal);
 
         // Account balance save
         document.getElementById('saveAccBalanceBtn').addEventListener('click', saveAccountBalance);
 
-        // Expected Salary modal & safe-spend mode switch
+        // Expected Income (Advance + Salary) modal & mode switch
         document.getElementById('openSalaryModalBtn').addEventListener('click', () => {
           haptic('light');
           openSalaryModal();
@@ -3712,6 +4511,7 @@
           openSalaryModal();
         });
         document.getElementById('saveSalaryBtn').addEventListener('click', saveSalarySettings);
+        document.getElementById('confirmReceivePayoutBtn').addEventListener('click', confirmReceivePayout);
 
         document.getElementById('safeModeSwitch').addEventListener('click', async (e) => {
           const btn = e.target.closest('[data-safe-mode]');
@@ -3743,7 +4543,6 @@
           closeOverlay('settingsModalOverlay');
           await loadDemoData();
         });
-
         document.getElementById('quickClearDemoBtn').addEventListener('click', clearAllData);
 
         document.getElementById('clearAllDataBtn').addEventListener('click', () => {
@@ -3764,8 +4563,37 @@
           }
         });
 
-        // Delegated clicks for dynamically rendered elements
+        // Delegated clicks for dynamic elements
         document.body.addEventListener('click', async (e) => {
+          // Clickable #tag filter
+          const tagEl = e.target.closest('[data-filter-tag]');
+          if (tagEl) {
+            e.stopPropagation();
+            haptic('light');
+            setSearchFilter(tagEl.getAttribute('data-filter-tag'));
+            return;
+          }
+
+          // Receive / Undo Payout ("Отримав аванс" / "Отримав ЗП")
+          const recPayout = e.target.closest('[data-receive-payout]');
+          if (recPayout) {
+            haptic('light');
+            openReceivePayoutModal(recPayout.getAttribute('data-receive-payout'));
+            return;
+          }
+          const undoPayout = e.target.closest('[data-undo-payout]');
+          if (undoPayout) {
+            const pk = undoPayout.getAttribute('data-undo-payout');
+            const name = pk === 'advance' ? 'авансу' : 'ЗП';
+            askConfirm(
+              'Скасувати зарахування?',
+              `Повернути статус ${name} в очікування та видалити пов'язану операцію доходу за цей місяць?`,
+              () => undoPayoutReceived(pk)
+            );
+            return;
+          }
+
+          // Edit account balance
           const editAcc = e.target.closest('[data-edit-acc]');
           if (editAcc) {
             haptic('light');
@@ -3773,31 +4601,38 @@
             return;
           }
 
+          // Subscriptions actions
           const paySub = e.target.closest('[data-pay-sub]');
           if (paySub) {
             await markSubPaid(paySub.getAttribute('data-pay-sub'));
             return;
           }
-
           const unpaySub = e.target.closest('[data-unpay-sub]');
           if (unpaySub) {
             await unmarkSubPaid(unpaySub.getAttribute('data-unpay-sub'));
             return;
           }
-
+          const editSub = e.target.closest('[data-edit-sub]');
+          if (editSub) {
+            haptic('light');
+            openEditSubModal(editSub.getAttribute('data-edit-sub'));
+            return;
+          }
           const delSub = e.target.closest('[data-del-sub]');
           if (delSub) {
             const id = delSub.getAttribute('data-del-sub');
             state.meta.subscriptions = state.meta.subscriptions.filter((s) => s.id !== id);
             await saveMeta();
             haptic('light');
-            showToast('Підписку видалено');
+            showToast('Платіж видалено');
             renderAll();
             return;
           }
 
+          // Transaction delete (must check before edit row)
           const delTx = e.target.closest('[data-del-tx]');
           if (delTx) {
+            e.stopPropagation();
             await deleteTransaction(
               delTx.getAttribute('data-del-tx'),
               delTx.getAttribute('data-del-month')
@@ -3805,13 +4640,23 @@
             return;
           }
 
+          // Transaction edit on row click
+          const editTxRow = e.target.closest('[data-edit-tx]');
+          if (editTxRow) {
+            openEditTransaction(
+              editTxRow.getAttribute('data-edit-tx'),
+              editTxRow.getAttribute('data-edit-month')
+            );
+            return;
+          }
+
+          // Goals actions
           const topUpGoal = e.target.closest('[data-topup-goal]');
           if (topUpGoal) {
             haptic('light');
             openTopUpGoal(topUpGoal.getAttribute('data-topup-goal'));
             return;
           }
-
           const delGoal = e.target.closest('[data-del-goal]');
           if (delGoal) {
             const id = delGoal.getAttribute('data-del-goal');
@@ -3825,7 +4670,7 @@
       }
 
       // ==============================
-      // 16. INIT
+      // 17. INIT
       // ==============================
       async function init() {
         bindEvents();
